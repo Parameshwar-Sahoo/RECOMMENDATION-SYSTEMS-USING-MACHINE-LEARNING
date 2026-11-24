@@ -1,0 +1,28 @@
+{
+  "num_users": 943,
+  "num_items": 1682,
+  "num_rated_items": 1682,
+  "num_ratings": 100000,
+  "sparsity_ratio": 0.9369533063577546,
+  "sparsity_percent": 93.69533063577546,
+  "mean_rating": 3.52986,
+  "std_rating": 1.1256735991441396,
+  "min_rating": 1.0,
+  "max_rating": 5.0,
+  "min_user_ratings": 20,
+  "max_user_ratings": 737,
+  "mean_user_ratings": 106.04453870625663,
+  "median_user_ratings": 65.0,
+  "min_item_ratings": 1,
+  "max_item_ratings": 583,
+  "mean_item_ratings": 59.45303210463734,
+  "median_item_ratings": 27.0,
+  "rating_distribution": {
+    "4.0": 0.34174,
+    "3.0": 0.27145,
+    "5.0": 0.21201,
+    "2.0": 0.1137,
+    "1.0": 0.0611
+  },
+  "num_registered_users": 943
+}

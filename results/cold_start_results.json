@@ -1,0 +1,52 @@
+[
+  {
+    "Model":"Popularity Baseline",
+    "Cold_Start_Users":1,
+    "Test_Interactions":36,
+    "Precision@10":0.1,
+    "Recall@10":0.0588235294,
+    "NDCG@10":0.0733639221,
+    "RMSE":1.2046203814,
+    "MAE":0.9732032364
+  },
+  {
+    "Model":"Collaborative (Item-Based)",
+    "Cold_Start_Users":1,
+    "Test_Interactions":36,
+    "Precision@10":0.0,
+    "Recall@10":0.0,
+    "NDCG@10":0.0,
+    "RMSE":1.3788526273,
+    "MAE":1.0740740741
+  },
+  {
+    "Model":"Collaborative (SVD)",
+    "Cold_Start_Users":1,
+    "Test_Interactions":36,
+    "Precision@10":0.0,
+    "Recall@10":0.0,
+    "NDCG@10":0.0,
+    "RMSE":2.3993671502,
+    "MAE":2.0852930556
+  },
+  {
+    "Model":"Content-Based (TF-IDF)",
+    "Cold_Start_Users":1,
+    "Test_Interactions":36,
+    "Precision@10":0.0,
+    "Recall@10":0.0,
+    "NDCG@10":0.0,
+    "RMSE":2.5049480079,
+    "MAE":2.1889533671
+  },
+  {
+    "Model":"Hybrid Recommender (alpha=0.5)",
+    "Cold_Start_Users":1,
+    "Test_Interactions":36,
+    "Precision@10":0.0,
+    "Recall@10":0.0,
+    "NDCG@10":0.0,
+    "RMSE":1.807547747,
+    "MAE":1.5297306621
+  }
+]
