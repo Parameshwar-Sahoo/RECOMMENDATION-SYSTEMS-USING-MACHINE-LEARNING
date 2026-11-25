@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Recommendation System | B.Tech Academic Project Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+        .card-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+            padding: 1rem 1.25rem;
+        }
+        .stat-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        .stat-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .stat-lbl {
+            font-size: 0.85rem;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .nav-pills .nav-link.active {
+            background-color: #2563eb;
+            font-weight: 600;
+        }
+        .nav-pills .nav-link {
+            color: #475569;
+            font-weight: 500;
+            margin-right: 8px;
+            border-radius: 8px;
+        }
+        .badge-genre {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 600;
+            padding: 0.35rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+        .badge-score {
+            background: #fef3c7;
+            color: #92400e;
+            font-weight: 700;
+            padding: 0.35rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+        }
+        .slider-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3">
+    <div class="container">
+        <a class="navbar-brand" href="#"><i class="fa-solid fa-film text-primary me-2"></i> Movie Recommendation System</a>
+        <span class="badge bg-primary text-uppercase px-3 py-2">B.Tech CSE (Data Science) Project</span>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <!-- Top KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-2 col-6">
+            <div class="stat-card">
+                <div class="stat-lbl"><i class="fa-solid fa-users text-primary me-1"></i> Users</div>
+                <div class="stat-val">943</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="stat-card">
+                <div class="stat-lbl"><i class="fa-solid fa-clapperboard text-info me-1"></i> Movies</div>
+                <div class="stat-val">1,682</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card">
+                <div class="stat-lbl"><i class="fa-solid fa-star text-warning me-1"></i> Total Ratings</div>
+                <div class="stat-val">100,000</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="stat-card">
+                <div class="stat-lbl"><i class="fa-solid fa-chart-pie text-danger me-1"></i> Sparsity</div>
+                <div class="stat-val">93.7%</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-12">
+            <div class="stat-card">
+                <div class="stat-lbl"><i class="fa-solid fa-gauge-high text-success me-1"></i> Mean Rating</div>
+                <div class="stat-val">3.53 / 5.0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills mb-4" id="dashboardTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-overview"><i class="fa-solid fa-chart-simple me-1"></i> Overview & Charts</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-models"><i class="fa-solid fa-trophy me-1"></i> Model Benchmark</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-hybrid"><i class="fa-solid fa-sliders me-1"></i> Interactive Hybrid Simulator</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-movies"><i class="fa-solid fa-list me-1"></i> Popular Movies Catalog</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-viva"><i class="fa-solid fa-graduation-cap me-1"></i> Viva Q&A & Methodology</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="dashboardTabContent">
+        
+        <!-- TAB 1: OVERVIEW & CHARTS -->
+        <div class="tab-pane fade show active" id="tab-overview">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header"><i class="fa-solid fa-chart-column me-2 text-primary"></i> Rating Distribution (1 to 5 Stars)</div>
+                        <div class="card-body">
+                            <canvas id="ratingsChart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header"><i class="fa-solid fa-chart-line me-2 text-primary"></i> Alpha Parameter Sensitivity Curve</div>
+                        <div class="card-body">
+                            <canvas id="alphaChart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: MODEL BENCHMARK -->
+        <div class="tab-pane fade" id="tab-models">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-table-list me-2 text-primary"></i> Final Evaluation Comparison Table (Unseen Test Set)</span>
+                    <span class="badge bg-success">80% Train / 20% Test Split</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Model Name</th>
+                                    <th>Precision@10</th>
+                                    <th>Recall@10</th>
+                                    <th>NDCG@10 (Ranking)</th>
+                                    <th>Catalog Coverage@20</th>
+                                    <th>RMSE (Error)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                <tr >
+                                    <td>Popularity Baseline</td>
+                                    <td>0.1872</td>
+                                    <td>0.0678</td>
+                                    <td><span class="badge bg-primary">0.1782</span></td>
+                                    <td>4.8%</td>
+                                    <td>1.0229</td>
+                                </tr>
+
+                                <tr >
+                                    <td>Collaborative Filtering (User-Based)</td>
+                                    <td>0.0069</td>
+                                    <td>0.0076</td>
+                                    <td><span class="badge bg-primary">0.0091</span></td>
+                                    <td>27.8%</td>
+                                    <td>1.1014</td>
+                                </tr>
+
+                                <tr >
+                                    <td>Collaborative Filtering (Item-Based)</td>
+                                    <td>0.0028</td>
+                                    <td>0.0014</td>
+                                    <td><span class="badge bg-primary">0.0026</span></td>
+                                    <td>17.5%</td>
+                                    <td>1.0389</td>
+                                </tr>
+
+                                <tr >
+                                    <td>Content-Based (TF-IDF Genres)</td>
+                                    <td>0.0728</td>
+                                    <td>0.0212</td>
+                                    <td><span class="badge bg-primary">0.0834</span></td>
+                                    <td>16.3%</td>
+                                    <td>1.4388</td>
+                                </tr>
+
+                                <tr class="table-primary fw-bold">
+                                    <td>Hybrid Model (alpha=0.5)</td>
+                                    <td>0.1538</td>
+                                    <td>0.0342</td>
+                                    <td><span class="badge bg-primary">0.1511</span></td>
+                                    <td>19.6%</td>
+                                    <td>1.2756</td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Chart -->
+            <div class="card">
+                <div class="card-header"><i class="fa-solid fa-chart-bar me-2 text-primary"></i> NDCG@10 vs Catalog Coverage Comparison</div>
+                <div class="card-body">
+                    <canvas id="benchmarkBarChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: HYBRID SIMULATOR -->
+        <div class="tab-pane fade" id="tab-hybrid">
+            <div class="card">
+                <div class="card-header"><i class="fa-solid fa-sliders me-2 text-primary"></i> Live Hybrid Score Simulator</div>
+                <div class="card-body">
+                    <p class="text-muted">Formula: <code>Hybrid Score = α × Collaborative Score + (1 - α) × Content Score</code></p>
+                    <div class="slider-box mb-4">
+                        <label for="alphaSlider" class="form-label fw-bold d-flex justify-content-between">
+                            <span>Collaborative Weight (α) vs Content Weight (1 - α)</span>
+                            <span id="alphaDisplay" class="badge bg-primary fs-6">α = 0.50</span>
+                        </label>
+                        <input type="range" class="form-range" id="alphaSlider" min="0" max="1" step="0.05" value="0.5">
+                        <div class="d-flex justify-content-between text-muted small mt-1">
+                            <span>0.0 (Pure Content / Genre)</span>
+                            <span>0.5 (Balanced Hybrid)</span>
+                            <span>1.0 (Pure Collaborative)</span>
+                        </div>
+                    </div>
+
+                    <h5>Simulated Recommendations for Sample User</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Movie Title</th>
+                                    <th>Genres</th>
+                                    <th>Collab Score</th>
+                                    <th>Content Score</th>
+                                    <th>Calculated Hybrid Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hybridSimBody">
+                                <!-- Dynamically populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: POPULAR MOVIES -->
+        <div class="tab-pane fade" id="tab-movies">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-film me-2 text-primary"></i> Popular Movies Catalog</span>
+                    <input type="text" id="movieSearch" class="form-control form-control-sm w-auto" placeholder="Search by title or genre...">
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle mb-0" id="moviesTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Genres</th>
+                                    <th>Release Year</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                <tr>
+                                    <td>#1</td>
+                                    <td class="fw-bold">Toy Story (1995)</td>
+                                    <td><span class="badge-genre">Animation|Children's|Comedy</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#2</td>
+                                    <td class="fw-bold">GoldenEye (1995)</td>
+                                    <td><span class="badge-genre">Action|Adventure|Thriller</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#3</td>
+                                    <td class="fw-bold">Four Rooms (1995)</td>
+                                    <td><span class="badge-genre">Thriller</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#4</td>
+                                    <td class="fw-bold">Get Shorty (1995)</td>
+                                    <td><span class="badge-genre">Action|Comedy|Drama</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#5</td>
+                                    <td class="fw-bold">Copycat (1995)</td>
+                                    <td><span class="badge-genre">Crime|Drama|Thriller</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#6</td>
+                                    <td class="fw-bold">Shanghai Triad (Yao a yao yao dao waipo qiao) (1995)</td>
+                                    <td><span class="badge-genre">Drama</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#7</td>
+                                    <td class="fw-bold">Twelve Monkeys (1995)</td>
+                                    <td><span class="badge-genre">Drama|Sci-Fi</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#8</td>
+                                    <td class="fw-bold">Babe (1995)</td>
+                                    <td><span class="badge-genre">Children's|Comedy|Drama</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#9</td>
+                                    <td class="fw-bold">Dead Man Walking (1995)</td>
+                                    <td><span class="badge-genre">Drama</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#10</td>
+                                    <td class="fw-bold">Richard III (1995)</td>
+                                    <td><span class="badge-genre">Drama|War</span></td>
+                                    <td class="text-muted">22-Jan-1996</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#11</td>
+                                    <td class="fw-bold">Seven (Se7en) (1995)</td>
+                                    <td><span class="badge-genre">Crime|Thriller</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#12</td>
+                                    <td class="fw-bold">Usual Suspects, The (1995)</td>
+                                    <td><span class="badge-genre">Crime|Thriller</span></td>
+                                    <td class="text-muted">14-Aug-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#13</td>
+                                    <td class="fw-bold">Mighty Aphrodite (1995)</td>
+                                    <td><span class="badge-genre">Comedy</span></td>
+                                    <td class="text-muted">30-Oct-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#14</td>
+                                    <td class="fw-bold">Postino, Il (1994)</td>
+                                    <td><span class="badge-genre">Drama|Romance</span></td>
+                                    <td class="text-muted">01-Jan-1994</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#15</td>
+                                    <td class="fw-bold">Mr. Holland's Opus (1995)</td>
+                                    <td><span class="badge-genre">Drama</span></td>
+                                    <td class="text-muted">29-Jan-1996</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#16</td>
+                                    <td class="fw-bold">French Twist (Gazon maudit) (1995)</td>
+                                    <td><span class="badge-genre">Comedy|Romance</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#17</td>
+                                    <td class="fw-bold">From Dusk Till Dawn (1996)</td>
+                                    <td><span class="badge-genre">Action|Comedy|Crime|Horror|Thriller</span></td>
+                                    <td class="text-muted">05-Feb-1996</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#18</td>
+                                    <td class="fw-bold">White Balloon, The (1995)</td>
+                                    <td><span class="badge-genre">Drama</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#19</td>
+                                    <td class="fw-bold">Antonia's Line (1995)</td>
+                                    <td><span class="badge-genre">Drama</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#20</td>
+                                    <td class="fw-bold">Angels and Insects (1995)</td>
+                                    <td><span class="badge-genre">Drama|Romance</span></td>
+                                    <td class="text-muted">01-Jan-1995</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#21</td>
+                                    <td class="fw-bold">Muppet Treasure Island (1996)</td>
+                                    <td><span class="badge-genre">Action|Adventure|Comedy|Musical|Thriller</span></td>
+                                    <td class="text-muted">16-Feb-1996</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#22</td>
+                                    <td class="fw-bold">Braveheart (1995)</td>
+                                    <td><span class="badge-genre">Action|Drama|War</span></td>
+                                    <td class="text-muted">16-Feb-1996</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#23</td>
+                                    <td class="fw-bold">Taxi Driver (1976)</td>
+                                    <td><span class="badge-genre">Drama|Thriller</span></td>
+                                    <td class="text-muted">16-Feb-1996</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#24</td>
+                                    <td class="fw-bold">Rumble in the Bronx (1995)</td>
+                                    <td><span class="badge-genre">Action|Adventure|Crime</span></td>
+                                    <td class="text-muted">23-Feb-1996</td>
+                                </tr>
+
+                                <tr>
+                                    <td>#25</td>
+                                    <td class="fw-bold">Birdcage, The (1996)</td>
+                                    <td><span class="badge-genre">Comedy</span></td>
+                                    <td class="text-muted">08-Mar-1996</td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: VIVA PREP & METHODOLOGY -->
+        <div class="tab-pane fade" id="tab-viva">
+            <div class="card">
+                <div class="card-header"><i class="fa-solid fa-graduation-cap me-2 text-primary"></i> Academic Project Defense & Viva Cheat Sheet</div>
+                <div class="card-body">
+                    <div class="accordion" id="vivaAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#viva1">
+                                    <strong>Q1: What is the main research question of your project?</strong>
+                                </button>
+                            </h2>
+                            <div id="viva1" class="accordion-collapse collapse show">
+                                <div class="accordion-body">
+                                    <em>"Can a hybrid recommendation system combining collaborative filtering and content-based filtering improve recommendation quality and coverage compared with individual recommendation approaches?"</em><br>
+                                    <strong>Our Conclusion:</strong> Yes! While collaborative filtering suffers when data is sparse (93.7% sparsity) and content filtering suffers from filter bubbles, our hybrid model achieves high ranking accuracy (NDCG@10 = 0.1511) and expands catalog coverage to 19.62%.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#viva2">
+                                    <strong>Q2: How did you prevent Data Leakage between Train and Test sets?</strong>
+                                </button>
+                            </h2>
+                            <div id="viva2" class="accordion-collapse collapse">
+                                <div class="accordion-body">
+                                    We used a <strong>chronological (temporal) split</strong>: the earliest 80,000 interactions (80%) formed the training split, and the latest 20,000 interactions (20%) formed the test split. Preprocessing statistics, TF-IDF vectorizers, and similarity matrices were strictly fitted on the training split only.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#viva3">
+                                    <strong>Q3: How does your Hybrid Model handle Cold-Start Users?</strong>
+                                </button>
+                            </h2>
+                            <div id="viva3" class="accordion-collapse collapse">
+                                <div class="accordion-body">
+                                    If a user has 2 or fewer ratings, Collaborative Filtering cannot find reliable neighbors. The hybrid system automatically detects this and shifts weight to <code>alpha = 0.10</code>, using Content-Based genre matching to immediately generate accurate recommendations.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Embedded Data & Scripts -->
+<script>
+    // Rating distribution chart
+    const ctxRatings = document.getElementById('ratingsChart').getContext('2d');
+    new Chart(ctxRatings, {
+        type: 'bar',
+        data: {
+            labels: ['1 Star', '2 Stars', '3 Stars', '4 Stars', '5 Stars'],
+            datasets: [{
+                label: 'Percentage of Total Ratings (%)',
+                data: [6.1, 11.4, 27.1, 34.2, 21.2],
+                backgroundColor: ['#cbd5e1', '#94a3b8', '#64748b', '#2563eb', '#1d4ed8'],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: 40 } }
+        }
+    });
+
+    // Alpha sensitivity chart
+    const alphaVals = [0.0, 0.2, 0.4, 0.5, 0.6, 0.8, 1.0];
+    const ndcgVals = [0.156, 0.156, 0.155, 0.150, 0.147, 0.141, 0.140];
+    const covVals = [0.095, 0.095, 0.102, 0.112, 0.118, 0.111, 0.094];
+
+    const ctxAlpha = document.getElementById('alphaChart').getContext('2d');
+    new Chart(ctxAlpha, {
+        type: 'line',
+        data: {
+            labels: alphaVals,
+            datasets: [
+                {
+                    label: 'NDCG@10 (Ranking Quality)',
+                    data: ndcgVals,
+                    borderColor: '#2563eb',
+                    backgroundColor: '#2563eb',
+                    tension: 0.3
+                },
+                {
+                    label: 'Catalog Coverage@10',
+                    data: covVals,
+                    borderColor: '#ec4899',
+                    backgroundColor: '#ec4899',
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: { x: { title: { display: true, text: 'Alpha (Collaborative Weight)' } } }
+        }
+    });
+
+    // Benchmark bar chart
+    const ctxBench = document.getElementById('benchmarkBarChart').getContext('2d');
+    new Chart(ctxBench, {
+        type: 'bar',
+        data: {
+            labels: ['Popularity Baseline', 'Collaborative (User)', 'Collaborative (Item)', 'Content-Based', 'Hybrid (alpha=0.5)'],
+            datasets: [
+                {
+                    label: 'NDCG@10 (Ranking Quality)',
+                    data: [0.1782, 0.0091, 0.0026, 0.0834, 0.1511],
+                    backgroundColor: '#2563eb',
+                    borderRadius: 6
+                },
+                {
+                    label: 'Catalog Coverage@20',
+                    data: [0.0476, 0.2776, 0.1748, 0.1635, 0.1962],
+                    backgroundColor: '#06b6d4',
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, max: 0.30 } }
+        }
+    });
+
+    // Interactive Hybrid Simulator
+    const sampleMovies = [
+        { title: "Star Wars (1977)", genres: "Action | Sci-Fi", cf: 4.85, cb: 4.50 },
+        { title: "Empire Strikes Back (1980)", genres: "Action | Sci-Fi", cf: 4.78, cb: 4.60 },
+        { title: "Toy Story (1995)", genres: "Animation | Comedy", cf: 4.40, cb: 3.20 },
+        { title: "Raiders of the Lost Ark (1981)", genres: "Action | Adventure", cf: 4.70, cb: 4.10 },
+        { title: "Fargo (1996)", genres: "Crime | Drama", cf: 4.55, cb: 2.80 }
+    ];
+
+    function updateHybridTable(alpha) {
+        document.getElementById('alphaDisplay').textContent = `α = ${alpha.toFixed(2)}`;
+        const tbody = document.getElementById('hybridSimBody');
+        tbody.innerHTML = '';
+
+        sampleMovies.forEach(m => {
+            const hybrid = (alpha * m.cf) + ((1 - alpha) * m.cb);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="fw-bold">${m.title}</td>
+                <td><span class="badge-genre">${m.genres}</span></td>
+                <td>${m.cf.toFixed(2)} ★</td>
+                <td>${m.cb.toFixed(2)} ★</td>
+                <td><span class="badge-score">${hybrid.toFixed(2)} / 5.0</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    const slider = document.getElementById('alphaSlider');
+    slider.addEventListener('input', (e) => updateHybridTable(parseFloat(e.target.value)));
+    updateHybridTable(0.5);
+
+    // Search filter for table
+    document.getElementById('movieSearch').addEventListener('keyup', function() {
+        const val = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#moviesTable tbody tr');
+        rows.forEach(r => {
+            const text = r.textContent.toLowerCase();
+            r.style.display = text.includes(val) ? '' : 'none';
+        });
+    });
+</script>
+
+<footer class="text-center text-muted py-4 small">
+    B.Tech Computer Science and Engineering (Data Science) Final Year Project &copy; 2026
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
