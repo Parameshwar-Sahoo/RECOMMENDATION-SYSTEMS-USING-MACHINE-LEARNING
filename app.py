@@ -203,11 +203,17 @@ if section == "🏠 Home Dashboard":
             st.plotly_chart(fig_dist, use_container_width=True)
 
     with col_chart2:
-        st.subheader("Top 5 Most Popular Movies")
-        pop_table = engine.get_popular_movies_table(top_n=5)
+        st.subheader("Popular Movies")
+        pop_count_home = st.selectbox(
+            "Select Top 5, 10, 15, or 20 movies using the dropdown:",
+            options=[5, 10, 15, 20],
+            index=1,
+            key="home_pop_count_select"
+        )
+        pop_table = engine.get_popular_movies_table(top_n=pop_count_home)
         if pop_table:
-            df_top5 = pd.DataFrame(pop_table)[["Rank", "Title", "Genres", "Average Rating", "Number of Ratings"]]
-            st.dataframe(df_top5, use_container_width=True, hide_index=True)
+            df_top = pd.DataFrame(pop_table)[["Rank", "Title", "Genres", "Average Rating", "Number of Ratings"]]
+            st.dataframe(df_top, use_container_width=True, hide_index=True)
 
         st.markdown("""
         > **Why is dataset sparsity important?**  
@@ -239,7 +245,12 @@ elif section == "🌟 Popularity-Based Recommendations":
         - $C$ = Overall average rating of all movies (3.53)
         """)
 
-    top_n = st.slider("Select number of recommendations:", min_value=5, max_value=25, value=10, step=5)
+    top_n = st.selectbox(
+        "Select Top 5, 10, 15, or 20 movies using the dropdown:",
+        options=[5, 10, 15, 20],
+        index=1,
+        key="pop_page_select"
+    )
     pop_movies = engine.get_popular_movies_table(top_n=top_n)
 
     if pop_movies:

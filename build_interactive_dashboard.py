@@ -275,17 +275,28 @@ html_code = f"""<!DOCTYPE html>
                         <small>Where <b>v</b> = rating count, <b>m</b> = damping threshold (10), <b>R</b> = average star rating, <b>C</b> = global average (3.53). Prevents movies with only 1 rating from dominating.</small>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="d-flex align-items-center">
-                            <label class="me-2 fw-bold">Show Top:</label>
-                            <select id="popCountSelect" class="form-select form-select-sm" style="width: 100px;">
-                                <option value="5">5</option>
-                                <option value="10" selected>10</option>
-                                <option value="15">15</option>
-                                <option value="20">20</option>
-                            </select>
+                    <div class="p-3 bg-light rounded-3 border mb-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-7">
+                                <label for="popCountSelect" class="form-label fw-bold text-dark mb-1 fs-6">
+                                    <i class="fa-solid fa-filter text-warning me-2"></i>Select Top 5, 10, 15, or 20 movies using the dropdown:
+                                </label>
+                                <select id="popCountSelect" class="form-select form-select-lg border-2 border-warning shadow-sm fw-bold">
+                                    <option value="5">Top 5 Movies</option>
+                                    <option value="10" selected>Top 10 Movies (Default)</option>
+                                    <option value="15">Top 15 Movies</option>
+                                    <option value="20">Top 20 Movies</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5 text-md-end mt-2 mt-md-0">
+                                <span class="badge bg-primary px-3 py-2 fs-6">
+                                    <i class="fa-solid fa-eye me-1"></i> Showing Top <span id="currentPopCount">10</span> Movies
+                                </span>
+                                <div class="text-muted small mt-1">
+                                    <i class="fa-solid fa-shield-halved text-success me-1"></i> Bayesian IMDB damping applied (m = 10)
+                                </div>
+                            </div>
                         </div>
-                        <span class="text-muted small"><i class="fa-solid fa-info-circle me-1"></i> Best for new users with 0 ratings (solves initial cold-start)</span>
                     </div>
 
                     <div class="table-responsive">
@@ -580,13 +591,15 @@ html_code += """
     function renderPopTable(count) {
         const tbody = document.getElementById('popTableBody');
         tbody.innerHTML = '';
+        const countSpan = document.getElementById('currentPopCount');
+        if (countSpan) countSpan.textContent = count;
         popData.slice(0, count).forEach(m => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><b>#${m.Rank}</b></td>
                 <td class="fw-bold">${m.Title}</td>
                 <td><span class="badge-genre">${m.Genres}</span></td>
-                <td>${m['Average Rating'].toFixed(2)} ★</td>
+                <td>${m['Average Rating'].toFixed(2)} <i class="fa-solid fa-star text-warning"></i></td>
                 <td>${m['Number of Ratings'].toLocaleString()}</td>
                 <td><span class="badge-score">${m['Popularity Score'].toFixed(3)}</span></td>
             `;
@@ -603,7 +616,7 @@ html_code += """
         const user = cfData[uid];
         const histDiv = document.getElementById('cfUserHistory');
         if (user && user.history) {
-            histDiv.innerHTML = user.history.map(h => `<span><b>${h.Title}</b> (${h['Rating Given']}★)</span>`).join(' &bull; ');
+            histDiv.innerHTML = user.history.map(h => `<span><b>${h.Title}</b> (${h['Rating Given']} <i class="fa-solid fa-star text-warning"></i>)</span>`).join(' &bull; ');
         }
 
         const recsDiv = document.getElementById('cfRecsList');
@@ -679,8 +692,8 @@ html_code += """
             tr.innerHTML = `
                 <td class="fw-bold">${m.title}</td>
                 <td><span class="badge-genre">${m.genres}</span></td>
-                <td>${m.cf.toFixed(2)} ★</td>
-                <td>${m.cb.toFixed(2)} ★</td>
+                <td>${m.cf.toFixed(2)} <i class="fa-solid fa-star text-warning"></i></td>
+                <td>${m.cb.toFixed(2)} <i class="fa-solid fa-star text-warning"></i></td>
                 <td><span class="badge-score">${hybrid.toFixed(2)} / 5.0</span></td>
             `;
             tbody.appendChild(tr);
