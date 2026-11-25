@@ -335,6 +335,50 @@ class CollaborativeRecommender:
                 for it in candidates:
                     scored.append((it, self.item_means.get(it, self.global_mean), "Baseline popularity"))
 
+        elif self.mode == "user_based" and u_idx is not None:
+            # -------------------------------------------------------------
+            # USER-BASED COLLABORATIVE FILTERING (5-STEP PROCESS)
+            # Step 1: User-item rating matrix (already created during fit)
+            # Step 2: User similarity vector for current user
+            # Step 3: Find top-K most similar neighbors
+            # Step 4: Calculate weighted average ratings for candidate items
+            # Step 5: Filter out items the user has already seen
+            # -------------------------------------------------------------
+            user_sims = self.similarity_matrix[u_idx].copy()
+            # Sort other users by similarity (descending)
+            neighbor_indices = np.argsort(user_sims)[::-1]
+            # Exclude self and keep positive similarity neighbors
+            pos_neighbors = [idx for idx in neighbor_indices if idx != u_idx and user_sims[idx] > 0][:self.k_neighbors]
+
+            if not pos_neighbors:
+                for it in candidates:
+                    scored.append((it, self.item_means.get(it, self.global_mean), "Global average (no similar users found)"))
+            else:
+                neighbor_sims = user_sims[pos_neighbors]  # shape: (n_neighbors,)
+                sim_sum = np.sum(neighbor_sims)
+
+                for it in candidates:
+                    i_idx = self.item2idx[it]
+                    # Gather neighbor ratings for this item
+                    neighbor_ratings = []
+                    active_sims = []
+                    for n_idx, sim in zip(pos_neighbors, neighbor_sims):
+                        n_user = self.idx2user[n_idx]
+                        user_ratings = self.user_seen_items.get(n_user, {})
+                        if it in user_ratings:
+                            neighbor_ratings.append(user_ratings[it] - self.user_means[n_idx])
+                            active_sims.append(sim)
+
+                    if active_sims:
+                        pred = self.user_means[u_idx] + (np.sum(np.array(active_sims) * np.array(neighbor_ratings)) / np.sum(active_sims))
+                        pred_clamped = float(np.clip(pred, 1.0, 5.0))
+                        exp = f"Liked by {len(active_sims)} users who share your taste"
+                    else:
+                        pred_clamped = float(self.item_means.get(it, self.user_means[u_idx]))
+                        exp = f"Baseline item rating (score: {pred_clamped:.2f})"
+
+                    scored.append((it, pred_clamped, exp))
+
         else:
             # Default point-wise prediction
             for it in candidates:

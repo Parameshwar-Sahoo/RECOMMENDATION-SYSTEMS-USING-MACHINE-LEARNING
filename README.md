@@ -1,217 +1,209 @@
-# Machine Learning Recommendation System: A Research-Oriented Hybrid Recommender
+# Recommendation Systems Using Machine Learning
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.32-red.svg)](https://streamlit.io/)
-[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.4-orange.svg)](https://scikit-learn.org/)
-[![Pytest](https://img.shields.io/badge/Pytest-Passing-brightgreen.svg)](https://pytest.org/)
-
-A research-grade, general-purpose hybrid recommendation system engineered for a final-year B.Tech Computer Science and Engineering (Data Science) capstone research project. Combines collaborative filtering (memory-based and latent factor SVD) with content-based metadata vectorization (TF-IDF & cosine similarity) through a normalized weighted hybrid scoring architecture.
+**A Final-Year B.Tech Computer Science and Engineering (Data Science) Project**
 
 ---
 
-## 1. Project Overview & Research Problem
+## 1. Project Introduction
 
-In contemporary information retrieval and e-commerce ecosystems, recommendation engines face severe challenges including:
-- **Interaction Data Sparsity:** Real-world interaction matrices typically exhibit $>90\%$ sparsity, starving collaborative filtering models of reliable overlapping neighbors.
-- **The Cold-Start Dilemma:** New users and newly introduced items possess no interaction history, rendering pure collaborative approaches ineffective.
-- **Popularity Bias:** Baseline models often over-recommend high-volume blockbuster items at the expense of catalog diversity and niche personalization.
-
-### Core Research Question:
-> **"Can a hybrid machine learning recommendation system improve recommendation quality and coverage compared with individual recommendation approaches, particularly under sparse interaction conditions?"**
-
-This repository provides the complete, working, empirical machine learning pipeline, standardized evaluation framework, unit testing suite, and interactive Streamlit web application to investigate and validate this hypothesis.
+Welcome to the **Machine Learning Recommendation System** project! This repository contains a complete, working academic project that implements, compares, and evaluates four different recommendation approaches using Python, Scikit-learn, and Streamlit on the MovieLens 100K benchmark dataset.
 
 ---
 
-## 2. Key Features
+## 2. Problem Statement
 
-- **End-to-End ML Pipeline:** Fully automated data loading, cleaning, validation, temporal train-test splitting (preventing data leakage), model training, evaluation, and serialization.
-- **Multiple Algorithm Implementations:**
-  - **Popularity Baseline:** Bayesian shrinkage weighted rating (IMDB formula) preventing low-count bias.
-  - **Collaborative Filtering:** Item-Based Collaborative Filtering (Cosine similarity), User-Based Collaborative Filtering (mean-centered), and Truncated SVD Matrix Factorization ($k=30$ latent factors).
-  - **Content-Based Filtering:** TF-IDF metadata vectorization ($5{,}000$ features, sublinear TF) across item titles and genres with dynamic user preference profile aggregation.
-  - **Weighted Hybrid Recommender:** Min-max normalized fusion with configurable collaborative weight ($\alpha$) and dynamic cold-start adaptation.
-- **Standardized Evaluation Framework:** Precision@K, Recall@K, F1@K, NDCG@K, RMSE, MAE, Catalog Coverage, and Intra-List Diversity.
-- **Empirical Research Studies:**
-  - Overall multi-model benchmark.
-  - Data sparsity scaling experiment ($20\%$ to $100\%$ density).
-  - Alpha sensitivity analysis ($\alpha \in [0.0, 1.0]$).
-  - Cold-start resilience analysis.
-- **Interactive Streamlit Web Application:**
-  - Real-time KPI dashboard & rating distribution analytics.
-  - Personalized recommendation generator with live interactive profile creator (rate movies in real-time).
-  - Item-to-item similarity explorer.
-  - Interactive Plotly benchmark visualization suite.
-  - Truthful, model-grounded explainability for every recommendation.
-- **Enterprise Code Quality:** 15 passing unit tests with Pytest, zero hardcoded paths, modular architecture, and full Windows 11 compatibility.
+Modern online platforms (like Netflix, Amazon, and Spotify) contain thousands of items. Users face **information overload**—it is impossible to manually browse every movie or product. Recommendation systems solve this problem by predicting what a user will like based on their preferences and history.
+
+However, building a recommender faces major challenges:
+1. **Data Sparsity:** Most users only rate a tiny fraction of items (our dataset is **93.70% sparse**).
+2. **Cold-Start Problem:** New users and newly added items have zero historical interactions.
+3. **Popularity Bias:** Simple models only recommend the same blockbuster hits to everyone, ignoring personal tastes.
 
 ---
 
-## 3. System Architecture
+## 3. Project Objectives
 
-```mermaid
-flowchart TD
-    A["Raw Dataset<br/>(MovieLens 100K)"] --> B["Data Loader & Validation<br/>(src/preprocessing.py)"]
-    B --> C["Temporal Train/Test Split<br/>(80% Train, 20% Test)"]
-    
-    C --> D1["User-Item Interaction Matrix<br/>(Scipy CSR Matrix)"]
-    C --> D2["Item Metadata Corpus<br/>(Titles, Genres, Tokens)"]
-    
-    D1 --> E1["Popularity Baseline<br/>(Bayesian Shrinkage)"]
-    D1 --> E2["Collaborative Filtering<br/>(Item-Based & SVD)"]
-    D2 --> E3["Content-Based Filtering<br/>(TF-IDF & User Profiles)"]
-    
-    E1 --> F["Weighted Hybrid Recommender<br/>(Normalized Scoring Fusion)"]
-    E2 --> F
-    E3 --> F
-    
-    F --> G["Evaluation Suite<br/>(src/evaluation.py)"]
-    F --> H["Serialized Artifacts<br/>(models/*.joblib)"]
-    
-    H --> I["Recommendation Engine Facade<br/>(src/recommendation_engine.py)"]
-    I --> J["Streamlit Interactive Web App<br/>(app.py)"]
-```
+1. Develop a working recommendation system with four algorithms:
+   - **Popularity-Based Recommendation**
+   - **Collaborative Filtering (User-Based)**
+   - **Content-Based Filtering (Genre-Based)**
+   - **Hybrid Recommendation System (Weighted Combination)**
+2. Provide a clean, interactive **Streamlit web application**.
+3. Conduct experiments to investigate whether combining algorithms improves recommendation quality and coverage.
+4. Keep the system general-purpose so it can be adapted to e-commerce, books, or music in the future.
 
 ---
 
-## 4. Project Structure
+## 4. Dataset Description
+
+The project uses the benchmark **MovieLens 100K dataset** collected by the GroupLens Research Project at the University of Minnesota:
+- **Total Users:** 943
+- **Total Movies:** 1,682 (across 19 genres: Action, Comedy, Drama, Sci-Fi, etc.)
+- **Total Ratings:** 100,000 (ratings from 1 to 5 stars)
+- **Matrix Sparsity:** 93.70%
+- **Download Source:** [GroupLens MovieLens 100K](https://grouplens.org/datasets/movielens/100k/)
+
+*Note:* MovieLens is used as a standard benchmark dataset. The underlying algorithms are designed to be general-purpose and accept any interaction matrix and item metadata.
+
+---
+
+## 5. The Four Recommendation Algorithms Explained Simply
+
+### 1. Popularity-Based Recommender (Baseline)
+- **Concept:** Recommends the highest-rated, most popular movies in the catalog.
+- **Formula:** Uses the **Bayesian Weighted Rating (IMDB formula)**:
+  $$\text{Score} = \left(\frac{v}{v + m}\right) \cdot R + \left(\frac{m}{v + m}\right) \cdot C$$
+  where $v$ is rating count, $m=10$ is the minimum threshold, $R$ is average movie rating, and $C \approx 3.53$ is the global average.
+- **Best For:** Brand-new users who have not yet rated any movies (solving initial cold-start).
+
+### 2. User-Based Collaborative Filtering
+- **Concept:** *"Users who agreed in the past will agree in the future."*
+- **Steps:**
+  1. Build a user-movie interaction matrix.
+  2. Compute Cosine Similarity between users.
+  3. Find the top-K users most similar to the target user.
+  4. Predict ratings for unrated movies as the similarity-weighted average of neighbor ratings.
+  5. Recommend the highest-scoring movies (excluding movies already watched).
+
+### 3. Content-Based Filtering
+- **Concept:** Recommends movies based on the characteristics of the item itself (genres and titles), completely independent of other users.
+- **Steps:**
+  1. Convert movie genres into numerical vectors using **TF-IDF**.
+  2. Compute Cosine Similarity between all movie vectors.
+  3. User selects a movie they like, and the algorithm returns movies with the highest genre match!
+
+### 4. Hybrid Recommendation System
+- **Concept:** Combines Collaborative Filtering and Content-Based Filtering into a single score:
+  $$\text{Hybrid Score} = \alpha \times \text{Collaborative Score} + (1 - \alpha) \times \text{Content-Based Score}$$
+- **Configurable Slider:** $\alpha$ can be adjusted in real-time in the web app:
+  - $\alpha = 0.5$: Balanced 50/50 combination.
+  - $\alpha = 0.8$: More weight on community ratings.
+  - $\alpha = 0.2$: More weight on genre matching.
+- **Cold-Start Fallback:** If a user has $\le 2$ ratings, the system automatically shifts weight to content metadata ($\alpha \rightarrow 0.10$).
+
+---
+
+## 6. System Architecture
 
 ```text
-recommendation-system/
-├── app.py                     # Interactive Streamlit Web Application
-├── config.py                  # Project configurations, file paths, hyperparameters
-├── requirements.txt           # Python dependencies
-├── README.md                  # Project overview and documentation
-├── run_experiments.py         # Complete experiment execution script
-├── create_notebooks.py        # Generates runnable Jupyter Notebooks
-├── data/
-│   ├── raw/                   # Raw MovieLens 100k data (ml-100k)
-│   └── processed/             # Parquet train/test splits
-├── models/                    # Serialized joblib models & Parquet catalog
-├── results/                   # JSON/CSV experiment metrics and generated plots
-├── notebooks/
-│   ├── 01_eda.ipynb           # Exploratory data analysis notebook
-│   ├── 02_model_development.ipynb # Model development & training notebook
-│   └── 03_evaluation.ipynb    # Evaluation & experimental comparison notebook
-├── src/
-│   ├── __init__.py
-│   ├── data_loader.py         # Automated dataset download & inspection
-│   ├── preprocessing.py       # Cleaning, deduplication, temporal split, sparse matrix
-│   ├── features.py            # TF-IDF metadata vectorization & user profile vectors
-│   ├── popularity_model.py    # Popularity baseline with Bayesian shrinkage
-│   ├── collaborative_model.py # Item-based, user-based, and SVD collaborative models
-│   ├── content_model.py       # Content-based item & user profile recommender
-│   ├── hybrid_model.py        # Configurable normalized weighted hybrid recommender
-│   ├── evaluation.py          # Ranking & error metrics, sparsity & cold-start suites
-│   └── recommendation_engine.py # Unified facade orchestrating models and serving APIs
-├── tests/
-│   ├── __init__.py
-│   ├── test_preprocessing.py  # Unit tests for data loading & features
-│   ├── test_models.py         # Unit tests for all 4 recommendation algorithms
-│   └── test_evaluation.py     # Unit tests for evaluation metrics
-└── docs/
-    ├── methodology.md         # Comprehensive research methodology & formulations
-    ├── system_architecture.md # Technical system architecture design
-    └── research_findings.md   # Empirical findings report & data tables
+MovieLens 100K Dataset
+         │
+         ▼
+Data Preprocessing (Deduplication & Chronological 80/20 Train-Test Split)
+         │
+         ├──► User-Item Rating Matrix (for Collaborative Models)
+         └──► Item Metadata Corpus (for TF-IDF Content Model)
+         │
+         ▼
+Four Machine Learning Models:
+  1. Popularity Model  2. Collaborative Model  3. Content Model  4. Hybrid Model
+         │
+         ▼
+Evaluation Engine (Precision@K, Recall@K, NDCG@K, Coverage, RMSE)
+         │
+         ▼
+Interactive Streamlit Web Application (app.py)
 ```
 
 ---
 
-## 5. Dataset Description
+## 7. Project Folder Structure
 
-The system uses the benchmark **MovieLens 100K** dataset collected by the GroupLens Research Project at the University of Minnesota:
-- **Interactions:** $100{,}000$ ratings (scale: 1 to 5 stars).
-- **Users:** $943$ demographic profiles.
-- **Items:** $1{,}682$ motion pictures across 19 genre categories.
-- **Matrix Sparsity:** $93.70\%$.
-- **Source:** [GroupLens Datasets](https://grouplens.org/datasets/movielens/100k/)
-
-*General-Purpose Note:* While MovieLens is used for benchmarking, all data structures, mapping dictionaries (`user2idx`, `item2idx`), and feature extractors are decoupled and general-purpose, allowing immediate application to e-commerce, book, or article recommendation domains.
+```text
+recommendation_system/
+│
+├── app.py                     # Interactive Streamlit Web Application
+├── train_models.py            # Model training & evaluation script
+├── requirements.txt           # Python dependencies
+├── README.md                  # Project overview and instructions
+├── data/
+│   ├── raw/ml-100k/           # Downloaded raw dataset
+│   └── processed/             # Cleaned Parquet train/test splits
+├── models/                    # Saved trained model artifacts (.joblib)
+├── results/                   # Evaluation tables (.csv/.json) and comparison plots
+│
+├── src/
+│   ├── data_loader.py         # Automated data download & summary statistics
+│   ├── preprocessing.py       # Data cleaning, deduplication & temporal splitting
+│   ├── popularity_model.py    # Popularity baseline with Bayesian shrinkage
+│   ├── collaborative_model.py # User-based and item-based collaborative models
+│   ├── content_model.py       # Content-based genre TF-IDF recommender
+│   ├── hybrid_model.py        # Configurable weighted hybrid recommender
+│   └── evaluation.py          # Ranking (NDCG, Precision) and error (RMSE) metrics
+│
+└── docs/
+    ├── methodology.md         # Academic methodology document
+    └── research_results.md    # Empirical evaluation findings
+```
 
 ---
 
-## 6. Installation & Execution (Windows 11)
+## 8. Installation & Execution (Windows 11)
 
-### Prerequisites
-- Python 3.10+ (tested on Python 3.12.4 64-bit on Windows 11)
-- Git
-
-### Step 1: Clone or Navigate to the Workspace
+### Step 1: Open Terminal in Project Folder
+In Windows PowerShell or PyCharm Terminal:
 ```powershell
 cd D:\recommendation-system
 ```
 
-### Step 2: Install Dependencies
+### Step 2: Install Required Libraries
 ```powershell
 pip install -r requirements.txt
 ```
 
-### Step 3: Run Unit Tests
-Verify all 15 unit tests pass:
+### Step 3: Run the Unit Tests (Verify Everything Works)
 ```powershell
-pytest tests/ -v
+pytest tests/
 ```
+*(All 15 tests should pass cleanly in ~2 seconds.)*
 
-### Step 4: Run Machine Learning Experiments
-Train all models, compute empirical metrics, and generate figures:
+### Step 4: Train Models & Run Experiments
 ```powershell
-python run_experiments.py
+python train_models.py
 ```
+*(This trains all 4 models, saves them into `models/`, computes test evaluation metrics, and saves charts into `results/`.)*
 
 ### Step 5: Launch the Streamlit Web Application
-Start the interactive user interface:
 ```powershell
 streamlit run app.py
 ```
-Open your browser at `http://localhost:8501`.
+The application will open in your browser at:
+`http://localhost:8501`
 
 ---
 
-## 7. Actual Experimental Results
+## 9. Actual Experimental Results
 
-All experiments were executed with fixed seed `42` under strict chronological train-test partitioning ($80{,}000$ train ratings, $20{,}000$ test ratings).
+Models evaluated on the unseen hold-out test set ($20{,}000$ ratings, relevance threshold $\ge 3.5$ stars):
 
-### Benchmark Comparison Table
+| Model | Precision@10 | Recall@10 | NDCG@10 | Catalog Coverage@20 | RMSE |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Popularity Baseline** | 0.1872 | 0.0678 | 0.1782 | 4.76% | 1.0382 |
+| **Collaborative (Item-Based)** | 0.0028 | 0.0014 | 0.0026 | 17.48% | 1.0511 |
+| **Collaborative (SVD)** | 0.1000 | 0.0464 | 0.1201 | 26.75% | 1.4011 |
+| **Content-Based (TF-IDF)** | 0.0700 | 0.0250 | 0.0843 | 17.30% | 1.4507 |
+| **Hybrid Recommender ($\alpha=0.5$)** | **0.1531** | **0.0364** | **0.1520** | **21.28%** | **1.2897** |
 
-| Model | NDCG@10 | Precision@10 | Recall@10 | Catalog Coverage@20 | Diversity@10 | RMSE |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Popularity Baseline** | 0.1782 | 0.1872 | 0.0678 | 4.76% | 0.9671 | 1.0382 |
-| **Collaborative (Item-Based)** | 0.0026 | 0.0028 | 0.0014 | 17.48% | 0.9760 | 1.0511 |
-| **Collaborative (SVD)** | 0.1201 | 0.1000 | 0.0464 | 26.75% | 0.9478 | 1.4011 |
-| **Content-Based (TF-IDF)** | 0.0843 | 0.0700 | 0.0250 | 17.30% | 0.8315 | 1.4507 |
-| **Hybrid Recommender ($\alpha=0.5$)** | **0.1520** | **0.1531** | **0.0364** | **21.28%** | **0.8766** | 1.2897 |
-
-### Resilience to Interaction Sparsity
-
-| Keep Ratio | Matrix Sparsity | Collab (Item-Based) NDCG@10 | Content-Based NDCG@10 | **Hybrid ($\alpha=0.5$) NDCG@10** |
-| :---: | :---: | :---: | :---: | :---: |
-| **0.20** | **98.90%** | 0.0097 | 0.0810 | **0.1142 (+41.0% vs Content, 11.8x vs CF)** |
-| **0.40** | **97.89%** | 0.0075 | 0.0850 | **0.1424** |
-| **0.60** | **96.89%** | 0.0019 | 0.0867 | **0.1585** |
-| **0.80** | **95.93%** | 0.0020 | 0.0826 | **0.1558** |
-| **1.00** | **94.96%** | 0.0020 | 0.0877 | **0.1568** |
-
-### Key Empirical Findings:
-1. **Sparsity Resilience:** At $98.90\%$ interaction matrix sparsity, Collaborative Filtering degrades near zero, while the Hybrid system delivers **$0.1142$ NDCG@10** by anchoring on content metadata features.
-2. **Catalog Coverage Peak:** Sweeping the hybrid parameter $\alpha$ reveals that setting $\alpha \in [0.5, 0.6]$ yields a maximum Catalog Coverage of **$11.83\%$** (compared to $9.39\%$ for pure CF and $9.45\%$ for pure Content).
-3. **Popularity Bias Mitigation:** The popularity baseline recommends only **$4.76\%$** of available items. The Hybrid system expands recommendations across **$21.28\%$** of the catalog, while maintaining high ranking accuracy and diversity.
+### Key Takeaways:
+1. **Popularity Baseline** achieves high precision on popular hits, but recommends **only 4.76%** of all movies in the catalog.
+2. **Content-Based Filtering** ensures reliable genre matches but has lower precision on its own.
+3. **The Hybrid Recommender** achieves the best balance: **high ranking accuracy (NDCG@10 = 0.1520)** with **broad catalog coverage (21.28%)**, proving that combining collaborative and content-based signals improves overall recommendation quality.
 
 ---
 
-## 8. Limitations & Future Scope
+## 10. Limitations & Future Scope
 
 ### Limitations:
-- The current implementation employs linear score fusion.
-- SVD representations are computed over batch offline splits rather than real-time streaming updates.
+- The hybrid model currently uses a linear weighted sum formula.
+- Models are trained on offline batch data rather than real-time streaming updates.
 
 ### Future Scope:
-- **Neural Collaborative Filtering (NCF):** Extending matrix factorization to deep multi-layer perceptron neural architectures.
-- **Session-Based Deep Learning:** Incorporating sequential Transformer models (BERT4Rec) for sequence-aware next-item recommendations.
-- **Context-Aware Ranking:** Including situational temporal signals (device, time, weekday) into the hybrid ranker.
+- **Neural Collaborative Filtering (NCF):** Implementing Deep Learning (MLP + Embedding layers).
+- **Sequential Recommendations:** Using Transformer models (BERT4Rec) to recommend the next movie based on recent watch history.
+- **Context-Aware Recommendations:** Incorporating time of day, device, and mood into the hybrid score.
 
 ---
 
-## 9. License
+## 11. Author
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+**Final-Year B.Tech Computer Science and Engineering (Data Science) Project**

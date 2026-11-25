@@ -100,6 +100,13 @@ class RecommendationEngine:
             logger.info(f"Loading trained models from {self.models_dir}...")
             self.popularity_model = PopularityRecommender.load(self.models_dir / "popularity_model.joblib")
             self.cf_item_model = CollaborativeRecommender.load(self.models_dir / "cf_item_model.joblib")
+            
+            user_model_path = self.models_dir / "cf_user_model.joblib"
+            if user_model_path.exists():
+                self.cf_user_model = CollaborativeRecommender.load(user_model_path)
+            else:
+                self.cf_user_model = self.cf_item_model
+
             self.cf_svd_model = CollaborativeRecommender.load(self.models_dir / "cf_svd_model.joblib")
             self.content_model = ContentBasedRecommender.load(self.models_dir / "content_model.joblib")
             self.hybrid_model = HybridRecommender.load(self.models_dir / "hybrid_model.joblib")
@@ -111,7 +118,7 @@ class RecommendationEngine:
             # Load stats if available
             stats_path = self.results_dir / "dataset_stats.json"
             if stats_path.exists():
-                with open(stats_path, "r") as f:
+                with open(stats_path, "r", encoding="utf-8") as f:
                     self.stats = json.load(f)
 
             self.is_ready = True
@@ -254,7 +261,10 @@ class RecommendationEngine:
 
         if algo == "popularity":
             raw_recs = self.popularity_model.recommend(user_id=user_id, top_n=top_n, filter_seen=filter_seen)
-        elif algo in ["collaborative_item", "collaborative", "cf"]:
+        elif algo in ["collaborative_user", "user_based", "user_cf"]:
+            model = self.cf_user_model or self.cf_item_model
+            raw_recs = model.recommend(user_id=user_id, top_n=top_n, filter_seen=filter_seen)
+        elif algo in ["collaborative_item", "collaborative", "cf", "item_based"]:
             raw_recs = self.cf_item_model.recommend(user_id=user_id, top_n=top_n, filter_seen=filter_seen)
         elif algo in ["collaborative_svd", "svd"]:
             raw_recs = self.cf_svd_model.recommend(user_id=user_id, top_n=top_n, filter_seen=filter_seen)
@@ -322,4 +332,42 @@ class RecommendationEngine:
 
         # Update CF model history
         self.cf_item_model.user_seen_items[temp_user_id] = new_ratings.copy()
+        if self.cf_user_model is not None:
+            self.cf_user_model.user_seen_items[temp_user_id] = new_ratings.copy()
         logger.info(f"Updated temporary profile {temp_user_id} with {len(new_ratings)} interaction ratings.")
+
+    def get_popular_movies_table(self, top_n: int = 20) -> List[Dict[str, Any]]:
+        """Returns top popular movies formatted for the Popularity Recommendations tab."""
+        if not self.is_ready or self.popularity_model is None:
+            return []
+        
+        ranked = self.popularity_model.ranked_items[:top_n]
+        table = []
+        for rank, (item_id, score) in enumerate(ranked, 1):
+            meta = self.get_item_details(item_id)
+            stats = self.popularity_model.item_stats.get(item_id, {})
+            table.append({
+                "Rank": rank,
+                "Title": meta["title"],
+                "Genres": meta["genres"],
+                "Release Date": meta["release_date"],
+                "Average Rating": round(stats.get("mean_rating", score), 2),
+                "Number of Ratings": int(stats.get("count", 0)),
+                "Popularity Score": round(score, 3)
+            })
+        return table
+
+    def get_user_history(self, user_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+        """Returns a user's past ratings for explainability."""
+        history = self.popularity_model.user_seen_items.get(user_id, set()) if self.popularity_model else set()
+        user_ratings = self.cf_item_model.user_seen_items.get(user_id, {}) if self.cf_item_model else {}
+        
+        results = []
+        for item_id, rating in list(user_ratings.items())[:limit]:
+            meta = self.get_item_details(item_id)
+            results.append({
+                "Title": meta["title"],
+                "Genres": meta["genres"],
+                "Rating Given": rating
+            })
+        return results
