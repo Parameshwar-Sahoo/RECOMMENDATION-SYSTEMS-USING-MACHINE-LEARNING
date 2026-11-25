@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Movie Recommendation System | B.Tech Academic Project Dashboard</title>
+    <title>Machine Learning Recommendation System | 4-Algorithm Demonstration Dashboard</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- FontAwesome Icons -->
+    <!-- FontAwesome 6 Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body {
-            background-color: #f1f5f9;
+            background-color: #f8fafc;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             color: #1e293b;
         }
@@ -61,8 +61,9 @@
         .nav-pills .nav-link {
             color: #475569;
             font-weight: 500;
-            margin-right: 8px;
+            margin-right: 6px;
             border-radius: 8px;
+            padding: 0.6rem 1rem;
         }
         .badge-genre {
             background: #e0f2fe;
@@ -81,25 +82,41 @@
             font-size: 0.78rem;
         }
         .slider-box {
-            background: #f8fafc;
+            background: #f1f5f9;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
             padding: 1.25rem;
+        }
+        .rec-card-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #2563eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+        }
+        .formula-callout {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
         }
     </style>
 </head>
 <body>
 
-<!-- Header -->
+<!-- Navbar -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3">
     <div class="container">
-        <a class="navbar-brand" href="#"><i class="fa-solid fa-film text-primary me-2"></i> Movie Recommendation System</a>
-        <span class="badge bg-primary text-uppercase px-3 py-2">B.Tech CSE (Data Science) Project</span>
+        <a class="navbar-brand" href="#"><i class="fa-solid fa-layer-group text-primary me-2"></i> ML Recommendation System</a>
+        <span class="badge bg-primary text-uppercase px-3 py-2">B.Tech Final-Year Project Demonstration</span>
     </div>
 </nav>
 
 <div class="container my-4">
-    <!-- Top KPI Row -->
+
+    <!-- KPI Summary Row -->
     <div class="row g-3 mb-4">
         <div class="col-md-2 col-6">
             <div class="stat-card">
@@ -133,65 +150,234 @@
         </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <ul class="nav nav-pills mb-4" id="dashboardTabs" role="tablist">
+    <!-- Navigation Tabs for the 4 Algorithms & Benchmark -->
+    <ul class="nav nav-pills mb-4" id="mainTabs" role="tablist">
         <li class="nav-item">
-            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-overview"><i class="fa-solid fa-chart-simple me-1"></i> Overview & Charts</button>
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-algo1"><i class="fa-solid fa-fire text-warning me-1"></i> 1. Popularity-Based</button>
         </li>
         <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-models"><i class="fa-solid fa-trophy me-1"></i> Model Benchmark</button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-algo2"><i class="fa-solid fa-users text-info me-1"></i> 2. Collaborative Filtering</button>
         </li>
         <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-hybrid"><i class="fa-solid fa-sliders me-1"></i> Interactive Hybrid Simulator</button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-algo3"><i class="fa-solid fa-film text-danger me-1"></i> 3. Content-Based</button>
         </li>
         <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-movies"><i class="fa-solid fa-list me-1"></i> Popular Movies Catalog</button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-algo4"><i class="fa-solid fa-bolt text-primary me-1"></i> 4. Hybrid System</button>
         </li>
         <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-viva"><i class="fa-solid fa-graduation-cap me-1"></i> Viva Q&A & Methodology</button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-benchmark"><i class="fa-solid fa-trophy text-success me-1"></i> Benchmark & Charts</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-viva"><i class="fa-solid fa-graduation-cap me-1"></i> Viva Q&A</button>
         </li>
     </ul>
 
-    <div class="tab-content" id="dashboardTabContent">
-        
-        <!-- TAB 1: OVERVIEW & CHARTS -->
-        <div class="tab-pane fade show active" id="tab-overview">
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="card h-100">
-                        <div class="card-header"><i class="fa-solid fa-chart-column me-2 text-primary"></i> Rating Distribution (1 to 5 Stars)</div>
-                        <div class="card-body">
-                            <canvas id="ratingsChart" height="220"></canvas>
-                        </div>
-                    </div>
+    <div class="tab-content" id="mainTabsContent">
+
+        <!-- ================================================================= -->
+        <!-- ALGORITHM 1: POPULARITY-BASED DEMO -->
+        <!-- ================================================================= -->
+        <div class="tab-pane fade show active" id="tab-algo1">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-fire text-warning me-2"></i> Algorithm 1: Popularity-Based Recommendation (Bayesian Damping)</span>
+                    <span class="badge bg-warning text-dark">Baseline Model</span>
                 </div>
-                <div class="col-md-6">
-                    <div class="card h-100">
-                        <div class="card-header"><i class="fa-solid fa-chart-line me-2 text-primary"></i> Alpha Parameter Sensitivity Curve</div>
-                        <div class="card-body">
-                            <canvas id="alphaChart" height="220"></canvas>
+                <div class="card-body">
+                    <div class="formula-callout mb-3">
+                        <strong>Formula Used:</strong> <code>Weighted Score = (v / (v + m)) * R + (m / (v + m)) * C</code><br>
+                        <small>Where <b>v</b> = rating count, <b>m</b> = damping threshold (10), <b>R</b> = average star rating, <b>C</b> = global average (3.53). Prevents movies with only 1 rating from dominating.</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <label class="me-2 fw-bold">Show Top:</label>
+                            <select id="popCountSelect" class="form-select form-select-sm" style="width: 100px;">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="15">15</option>
+                                <option value="20">20</option>
+                            </select>
                         </div>
+                        <span class="text-muted small"><i class="fa-solid fa-info-circle me-1"></i> Best for new users with 0 ratings (solves initial cold-start)</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="popTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Movie Title</th>
+                                    <th>Genres</th>
+                                    <th>Average Rating</th>
+                                    <th>Total Ratings</th>
+                                    <th>Bayesian Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="popTableBody">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- TAB 2: MODEL BENCHMARK -->
-        <div class="tab-pane fade" id="tab-models">
+        <!-- ================================================================= -->
+        <!-- ALGORITHM 2: COLLABORATIVE FILTERING DEMO -->
+        <!-- ================================================================= -->
+        <div class="tab-pane fade" id="tab-algo2">
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="fa-solid fa-table-list me-2 text-primary"></i> Final Evaluation Comparison Table (Unseen Test Set)</span>
-                    <span class="badge bg-success">80% Train / 20% Test Split</span>
+                    <span><i class="fa-solid fa-users text-info me-2"></i> Algorithm 2: User-Based Collaborative Filtering (Cosine Similarity)</span>
+                    <span class="badge bg-info text-dark">Memory-Based Model</span>
                 </div>
+                <div class="card-body">
+                    <div class="formula-callout mb-3">
+                        <strong>Core Philosophy:</strong> <em>"Users who agreed in the past will agree in the future."</em><br>
+                        <small>Steps: 1. User-Item Matrix &rarr; 2. Cosine Similarity between user vectors &rarr; 3. Pick Top-K similar neighbors &rarr; 4. Predict ratings &rarr; 5. Filter out already watched movies.</small>
+                    </div>
+
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Select Active User ID:</label>
+                            <select id="cfUserSelect" class="form-select">
+                                <option value="1">User 1 (Active Watcher - 272 ratings)</option>
+                                <option value="2">User 2 (Moderate Watcher - 62 ratings)</option>
+                                <option value="3">User 3 (Selective Watcher - 54 ratings)</option>
+                                <option value="5">User 5 (Action & Sci-Fi Enthusiast)</option>
+                                <option value="10">User 10 (Drama & Classic Enthusiast)</option>
+                                <option value="25">User 25 (Frequent Viewer)</option>
+                                <option value="50">User 50 (Diverse Movie Viewer)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold text-muted">User's Historical Watch History (Sample):</label>
+                            <div id="cfUserHistory" class="small text-muted p-2 bg-light rounded border">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-primary mt-4 mb-2"><i class="fa-solid fa-thumbs-up me-1"></i> Collaborative Recommendations for Selected User:</h6>
+                    <div id="cfRecsList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- ALGORITHM 3: CONTENT-BASED FILTERING DEMO -->
+        <!-- ================================================================= -->
+        <div class="tab-pane fade" id="tab-algo3">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-film text-danger me-2"></i> Algorithm 3: Content-Based Filtering (Movie Genres & TF-IDF)</span>
+                    <span class="badge bg-danger">Feature-Based Model</span>
+                </div>
+                <div class="card-body">
+                    <div class="formula-callout mb-3">
+                        <strong>Core Philosophy:</strong> Recommends movies based on the <strong>characteristics of the movie itself</strong>, completely independent of what other users did.<br>
+                        <small>Steps: 1. Convert genres to TF-IDF vectors &rarr; 2. Compute Cosine Similarity between movie vectors &rarr; 3. Pick a movie you like to find the closest genre match!</small>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Pick a Seed Movie You Like:</label>
+                            <select id="cbMovieSelect" class="form-select">
+                                <option value="1">Toy Story (1995) [Animation | Children's | Comedy]</option>
+                                <option value="50">Star Wars (1977) [Action | Adventure | Sci-Fi]</option>
+                                <option value="56">Pulp Fiction (1994) [Crime | Drama]</option>
+                                <option value="127">Godfather, The (1972) [Action | Crime | Drama]</option>
+                                <option value="181">Return of the Jedi (1983) [Action | Adventure | Sci-Fi]</option>
+                                <option value="98">Silence of the Lambs, The (1991) [Drama | Thriller]</option>
+                                <option value="7">Twelve Monkeys (1995) [Drama | Sci-Fi]</option>
+                                <option value="28">Titanic (1997) [Action | Drama | Romance]</option>
+                                <option value="69">Forrest Gump (1994) [Comedy | Romance | War]</option>
+                                <option value="82">Jurassic Park (1993) [Action | Adventure | Sci-Fi]</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted">Selected Movie Details:</label>
+                            <div id="cbMovieDetails" class="p-2 bg-light rounded border small">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-danger mb-2"><i class="fa-solid fa-magnifying-glass me-1"></i> Top Similar Movies by Content & Genre Overlap:</h6>
+                    <div id="cbRecsList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- ALGORITHM 4: HYBRID RECOMMENDATION SYSTEM DEMO -->
+        <!-- ================================================================= -->
+        <div class="tab-pane fade" id="tab-algo4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-bolt text-primary me-2"></i> Algorithm 4: Weighted Hybrid Recommendation System</span>
+                    <span class="badge bg-primary">Best Overall Model</span>
+                </div>
+                <div class="card-body">
+                    <div class="formula-callout mb-3">
+                        <strong>Weighted Fusion Formula:</strong> <code>Hybrid Score = α × Collaborative Score + (1 - α) × Content Score</code><br>
+                        <small>Combines the broad taste wisdom of collaborative filtering with the genre accuracy of content filtering.</small>
+                    </div>
+
+                    <div class="slider-box mb-4">
+                        <label for="alphaSliderLive" class="form-label fw-bold d-flex justify-content-between">
+                            <span>Adjust Collaborative Weight (α) vs Content Weight (1 - α):</span>
+                            <span id="alphaDisplayLive" class="badge bg-primary fs-6">α = 0.50 (50% Collab / 50% Content)</span>
+                        </label>
+                        <input type="range" class="form-range" id="alphaSliderLive" min="0" max="1" step="0.05" value="0.5">
+                        <div class="d-flex justify-content-between text-muted small mt-1">
+                            <span>0.0 (Pure Content / Genre)</span>
+                            <span>0.5 (Balanced Hybrid)</span>
+                            <span>1.0 (Pure Collaborative)</span>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2">Live Dynamic Scoring Simulation:</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Candidate Movie Title</th>
+                                    <th>Genres</th>
+                                    <th>Collaborative Signal</th>
+                                    <th>Content Match</th>
+                                    <th>Computed Hybrid Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hybSimTableBody">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- BENCHMARK & CHARTS -->
+        <!-- ================================================================= -->
+        <div class="tab-pane fade" id="tab-benchmark">
+            <div class="card">
+                <div class="card-header"><i class="fa-solid fa-table me-2 text-primary"></i> Multi-Model Benchmark Comparison (Unseen Test Data)</div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Model Name</th>
+                                    <th>Algorithm</th>
                                     <th>Precision@10</th>
                                     <th>Recall@10</th>
-                                    <th>NDCG@10 (Ranking)</th>
+                                    <th>NDCG@10</th>
                                     <th>Catalog Coverage@20</th>
                                     <th>RMSE (Error)</th>
                                 </tr>
@@ -249,284 +435,55 @@
                 </div>
             </div>
 
-            <!-- Comparison Chart -->
-            <div class="card">
-                <div class="card-header"><i class="fa-solid fa-chart-bar me-2 text-primary"></i> NDCG@10 vs Catalog Coverage Comparison</div>
-                <div class="card-body">
-                    <canvas id="benchmarkBarChart" height="180"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 3: HYBRID SIMULATOR -->
-        <div class="tab-pane fade" id="tab-hybrid">
-            <div class="card">
-                <div class="card-header"><i class="fa-solid fa-sliders me-2 text-primary"></i> Live Hybrid Score Simulator</div>
-                <div class="card-body">
-                    <p class="text-muted">Formula: <code>Hybrid Score = α × Collaborative Score + (1 - α) × Content Score</code></p>
-                    <div class="slider-box mb-4">
-                        <label for="alphaSlider" class="form-label fw-bold d-flex justify-content-between">
-                            <span>Collaborative Weight (α) vs Content Weight (1 - α)</span>
-                            <span id="alphaDisplay" class="badge bg-primary fs-6">α = 0.50</span>
-                        </label>
-                        <input type="range" class="form-range" id="alphaSlider" min="0" max="1" step="0.05" value="0.5">
-                        <div class="d-flex justify-content-between text-muted small mt-1">
-                            <span>0.0 (Pure Content / Genre)</span>
-                            <span>0.5 (Balanced Hybrid)</span>
-                            <span>1.0 (Pure Collaborative)</span>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header"><i class="fa-solid fa-chart-column me-2 text-primary"></i> User Rating Frequencies</div>
+                        <div class="card-body">
+                            <canvas id="chartRatings" height="220"></canvas>
                         </div>
                     </div>
-
-                    <h5>Simulated Recommendations for Sample User</h5>
-                    <div class="table-responsive">
-                        <table class="table table-bordered align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Movie Title</th>
-                                    <th>Genres</th>
-                                    <th>Collab Score</th>
-                                    <th>Content Score</th>
-                                    <th>Calculated Hybrid Score</th>
-                                </tr>
-                            </thead>
-                            <tbody id="hybridSimBody">
-                                <!-- Dynamically populated by JS -->
-                            </tbody>
-                        </table>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header"><i class="fa-solid fa-chart-bar me-2 text-primary"></i> Ranking Quality (NDCG@10) vs Coverage</div>
+                        <div class="card-body">
+                            <canvas id="chartBench" height="220"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- TAB 4: POPULAR MOVIES -->
-        <div class="tab-pane fade" id="tab-movies">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="fa-solid fa-film me-2 text-primary"></i> Popular Movies Catalog</span>
-                    <input type="text" id="movieSearch" class="form-control form-control-sm w-auto" placeholder="Search by title or genre...">
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-striped align-middle mb-0" id="moviesTable">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Title</th>
-                                    <th>Genres</th>
-                                    <th>Release Year</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-
-                                <tr>
-                                    <td>#1</td>
-                                    <td class="fw-bold">Toy Story (1995)</td>
-                                    <td><span class="badge-genre">Animation|Children's|Comedy</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#2</td>
-                                    <td class="fw-bold">GoldenEye (1995)</td>
-                                    <td><span class="badge-genre">Action|Adventure|Thriller</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#3</td>
-                                    <td class="fw-bold">Four Rooms (1995)</td>
-                                    <td><span class="badge-genre">Thriller</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#4</td>
-                                    <td class="fw-bold">Get Shorty (1995)</td>
-                                    <td><span class="badge-genre">Action|Comedy|Drama</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#5</td>
-                                    <td class="fw-bold">Copycat (1995)</td>
-                                    <td><span class="badge-genre">Crime|Drama|Thriller</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#6</td>
-                                    <td class="fw-bold">Shanghai Triad (Yao a yao yao dao waipo qiao) (1995)</td>
-                                    <td><span class="badge-genre">Drama</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#7</td>
-                                    <td class="fw-bold">Twelve Monkeys (1995)</td>
-                                    <td><span class="badge-genre">Drama|Sci-Fi</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#8</td>
-                                    <td class="fw-bold">Babe (1995)</td>
-                                    <td><span class="badge-genre">Children's|Comedy|Drama</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#9</td>
-                                    <td class="fw-bold">Dead Man Walking (1995)</td>
-                                    <td><span class="badge-genre">Drama</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#10</td>
-                                    <td class="fw-bold">Richard III (1995)</td>
-                                    <td><span class="badge-genre">Drama|War</span></td>
-                                    <td class="text-muted">22-Jan-1996</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#11</td>
-                                    <td class="fw-bold">Seven (Se7en) (1995)</td>
-                                    <td><span class="badge-genre">Crime|Thriller</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#12</td>
-                                    <td class="fw-bold">Usual Suspects, The (1995)</td>
-                                    <td><span class="badge-genre">Crime|Thriller</span></td>
-                                    <td class="text-muted">14-Aug-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#13</td>
-                                    <td class="fw-bold">Mighty Aphrodite (1995)</td>
-                                    <td><span class="badge-genre">Comedy</span></td>
-                                    <td class="text-muted">30-Oct-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#14</td>
-                                    <td class="fw-bold">Postino, Il (1994)</td>
-                                    <td><span class="badge-genre">Drama|Romance</span></td>
-                                    <td class="text-muted">01-Jan-1994</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#15</td>
-                                    <td class="fw-bold">Mr. Holland's Opus (1995)</td>
-                                    <td><span class="badge-genre">Drama</span></td>
-                                    <td class="text-muted">29-Jan-1996</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#16</td>
-                                    <td class="fw-bold">French Twist (Gazon maudit) (1995)</td>
-                                    <td><span class="badge-genre">Comedy|Romance</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#17</td>
-                                    <td class="fw-bold">From Dusk Till Dawn (1996)</td>
-                                    <td><span class="badge-genre">Action|Comedy|Crime|Horror|Thriller</span></td>
-                                    <td class="text-muted">05-Feb-1996</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#18</td>
-                                    <td class="fw-bold">White Balloon, The (1995)</td>
-                                    <td><span class="badge-genre">Drama</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#19</td>
-                                    <td class="fw-bold">Antonia's Line (1995)</td>
-                                    <td><span class="badge-genre">Drama</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#20</td>
-                                    <td class="fw-bold">Angels and Insects (1995)</td>
-                                    <td><span class="badge-genre">Drama|Romance</span></td>
-                                    <td class="text-muted">01-Jan-1995</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#21</td>
-                                    <td class="fw-bold">Muppet Treasure Island (1996)</td>
-                                    <td><span class="badge-genre">Action|Adventure|Comedy|Musical|Thriller</span></td>
-                                    <td class="text-muted">16-Feb-1996</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#22</td>
-                                    <td class="fw-bold">Braveheart (1995)</td>
-                                    <td><span class="badge-genre">Action|Drama|War</span></td>
-                                    <td class="text-muted">16-Feb-1996</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#23</td>
-                                    <td class="fw-bold">Taxi Driver (1976)</td>
-                                    <td><span class="badge-genre">Drama|Thriller</span></td>
-                                    <td class="text-muted">16-Feb-1996</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#24</td>
-                                    <td class="fw-bold">Rumble in the Bronx (1995)</td>
-                                    <td><span class="badge-genre">Action|Adventure|Crime</span></td>
-                                    <td class="text-muted">23-Feb-1996</td>
-                                </tr>
-
-                                <tr>
-                                    <td>#25</td>
-                                    <td class="fw-bold">Birdcage, The (1996)</td>
-                                    <td><span class="badge-genre">Comedy</span></td>
-                                    <td class="text-muted">08-Mar-1996</td>
-                                </tr>
-
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 5: VIVA PREP & METHODOLOGY -->
+        <!-- ================================================================= -->
+        <!-- VIVA Q&A -->
+        <!-- ================================================================= -->
         <div class="tab-pane fade" id="tab-viva">
             <div class="card">
-                <div class="card-header"><i class="fa-solid fa-graduation-cap me-2 text-primary"></i> Academic Project Defense & Viva Cheat Sheet</div>
+                <div class="card-header"><i class="fa-solid fa-graduation-cap me-2 text-primary"></i> Academic Viva Examination Cheat Sheet</div>
                 <div class="card-body">
-                    <div class="accordion" id="vivaAccordion">
+                    <div class="accordion" id="vivaAcc">
                         <div class="accordion-item">
                             <h2 class="accordion-header">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#viva1">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
                                     <strong>Q1: What is the main research question of your project?</strong>
                                 </button>
                             </h2>
-                            <div id="viva1" class="accordion-collapse collapse show">
+                            <div id="q1" class="accordion-collapse collapse show">
                                 <div class="accordion-body">
-                                    <em>"Can a hybrid recommendation system combining collaborative filtering and content-based filtering improve recommendation quality and coverage compared with individual recommendation approaches?"</em><br>
-                                    <strong>Our Conclusion:</strong> Yes! While collaborative filtering suffers when data is sparse (93.7% sparsity) and content filtering suffers from filter bubbles, our hybrid model achieves high ranking accuracy (NDCG@10 = 0.1511) and expands catalog coverage to 19.62%.
+                                    <em>"Can a hybrid recommendation system combining collaborative filtering and content-based filtering improve recommendation quality compared with individual recommendation approaches?"</em><br>
+                                    <strong>Empirical Answer:</strong> Yes! While collaborative filtering suffers when data is sparse (93.7% sparsity) and content filtering suffers from filter bubbles, our hybrid model achieves high ranking accuracy (NDCG@10 = 0.1511) and expands catalog coverage to 19.62%.
                                 </div>
                             </div>
                         </div>
 
                         <div class="accordion-item">
                             <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#viva2">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
                                     <strong>Q2: How did you prevent Data Leakage between Train and Test sets?</strong>
                                 </button>
                             </h2>
-                            <div id="viva2" class="accordion-collapse collapse">
+                            <div id="q2" class="accordion-collapse collapse">
                                 <div class="accordion-body">
                                     We used a <strong>chronological (temporal) split</strong>: the earliest 80,000 interactions (80%) formed the training split, and the latest 20,000 interactions (20%) formed the test split. Preprocessing statistics, TF-IDF vectorizers, and similarity matrices were strictly fitted on the training split only.
                                 </div>
@@ -535,11 +492,11 @@
 
                         <div class="accordion-item">
                             <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#viva3">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
                                     <strong>Q3: How does your Hybrid Model handle Cold-Start Users?</strong>
                                 </button>
                             </h2>
-                            <div id="viva3" class="accordion-collapse collapse">
+                            <div id="q3" class="accordion-collapse collapse">
                                 <div class="accordion-body">
                                     If a user has 2 or fewer ratings, Collaborative Filtering cannot find reliable neighbors. The hybrid system automatically detects this and shifts weight to <code>alpha = 0.10</code>, using Content-Based genre matching to immediately generate accurate recommendations.
                                 </div>
@@ -553,11 +510,131 @@
     </div>
 </div>
 
-<!-- Embedded Data & Scripts -->
+<!-- Embedded Interactive Logic -->
 <script>
-    // Rating distribution chart
-    const ctxRatings = document.getElementById('ratingsChart').getContext('2d');
-    new Chart(ctxRatings, {
+    // Embedded Data
+    const popData = [{"Rank": 1, "Title": "Shawshank Redemption, The (1994)", "Genres": "Drama", "Release Date": "01-Jan-1994", "Average Rating": 4.48, "Number of Ratings": 240, "Popularity Score": 4.445}, {"Rank": 2, "Title": "Close Shave, A (1995)", "Genres": "Animation|Comedy|Thriller", "Release Date": "28-Apr-1996", "Average Rating": 4.54, "Number of Ratings": 94, "Popularity Score": 4.444}, {"Rank": 3, "Title": "Casablanca (1942)", "Genres": "Drama|Romance|War", "Release Date": "01-Jan-1942", "Average Rating": 4.48, "Number of Ratings": 186, "Popularity Score": 4.429}, {"Rank": 4, "Title": "Wrong Trousers, The (1993)", "Genres": "Animation|Comedy", "Release Date": "01-Jan-1993", "Average Rating": 4.52, "Number of Ratings": 99, "Popularity Score": 4.424}, {"Rank": 5, "Title": "Schindler's List (1993)", "Genres": "Drama|War", "Release Date": "01-Jan-1993", "Average Rating": 4.44, "Number of Ratings": 236, "Popularity Score": 4.399}, {"Rank": 6, "Title": "Titanic (1997)", "Genres": "Action|Drama|Romance", "Release Date": "01-Jan-1997", "Average Rating": 4.39, "Number of Ratings": 201, "Popularity Score": 4.352}, {"Rank": 7, "Title": "Star Wars (1977)", "Genres": "Action|Adventure|Romance|Sci-Fi|War", "Release Date": "01-Jan-1977", "Average Rating": 4.36, "Number of Ratings": 473, "Popularity Score": 4.338}, {"Rank": 8, "Title": "Usual Suspects, The (1995)", "Genres": "Crime|Thriller", "Release Date": "14-Aug-1995", "Average Rating": 4.37, "Number of Ratings": 228, "Popularity Score": 4.333}, {"Rank": 9, "Title": "Rear Window (1954)", "Genres": "Mystery|Thriller", "Release Date": "01-Jan-1954", "Average Rating": 4.37, "Number of Ratings": 155, "Popularity Score": 4.316}, {"Rank": 10, "Title": "Silence of the Lambs, The (1991)", "Genres": "Drama|Thriller", "Release Date": "01-Jan-1991", "Average Rating": 4.33, "Number of Ratings": 313, "Popularity Score": 4.304}, {"Rank": 11, "Title": "Godfather, The (1972)", "Genres": "Action|Crime|Drama", "Release Date": "01-Jan-1972", "Average Rating": 4.3, "Number of Ratings": 332, "Popularity Score": 4.281}, {"Rank": 12, "Title": "Citizen Kane (1941)", "Genres": "Drama", "Release Date": "01-Jan-1941", "Average Rating": 4.31, "Number of Ratings": 155, "Popularity Score": 4.262}, {"Rank": 13, "Title": "Wallace & Gromit: The Best of Aardman Animation (1996)", "Genres": "Animation", "Release Date": "05-Apr-1996", "Average Rating": 4.4, "Number of Ratings": 52, "Popularity Score": 4.261}, {"Rank": 14, "Title": "Raiders of the Lost Ark (1981)", "Genres": "Action|Adventure", "Release Date": "01-Jan-1981", "Average Rating": 4.28, "Number of Ratings": 341, "Popularity Score": 4.257}, {"Rank": 15, "Title": "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb (1963)", "Genres": "Sci-Fi|War", "Release Date": "01-Jan-1963", "Average Rating": 4.27, "Number of Ratings": 154, "Popularity Score": 4.227}, {"Rank": 16, "Title": "One Flew Over the Cuckoo's Nest (1975)", "Genres": "Drama", "Release Date": "01-Jan-1975", "Average Rating": 4.26, "Number of Ratings": 211, "Popularity Score": 4.223}, {"Rank": 17, "Title": "12 Angry Men (1957)", "Genres": "Drama", "Release Date": "01-Jan-1957", "Average Rating": 4.29, "Number of Ratings": 105, "Popularity Score": 4.219}, {"Rank": 18, "Title": "Manchurian Candidate, The (1962)", "Genres": "Film-Noir|Thriller", "Release Date": "01-Jan-1962", "Average Rating": 4.29, "Number of Ratings": 93, "Popularity Score": 4.215}, {"Rank": 19, "Title": "To Kill a Mockingbird (1962)", "Genres": "Drama", "Release Date": "01-Jan-1962", "Average Rating": 4.25, "Number of Ratings": 173, "Popularity Score": 4.209}, {"Rank": 20, "Title": "Empire Strikes Back, The (1980)", "Genres": "Action|Adventure|Drama|Romance|Sci-Fi|War", "Release Date": "01-Jan-1980", "Average Rating": 4.23, "Number of Ratings": 299, "Popularity Score": 4.208}, {"Rank": 21, "Title": "Princess Bride, The (1987)", "Genres": "Action|Adventure|Comedy|Romance", "Release Date": "01-Jan-1987", "Average Rating": 4.23, "Number of Ratings": 266, "Popularity Score": 4.207}, {"Rank": 22, "Title": "Good Will Hunting (1997)", "Genres": "Drama", "Release Date": "01-Jan-1997", "Average Rating": 4.27, "Number of Ratings": 99, "Popularity Score": 4.203}, {"Rank": 23, "Title": "Godfather: Part II, The (1974)", "Genres": "Action|Crime|Drama", "Release Date": "01-Jan-1974", "Average Rating": 4.24, "Number of Ratings": 165, "Popularity Score": 4.201}, {"Rank": 24, "Title": "North by Northwest (1959)", "Genres": "Comedy|Thriller", "Release Date": "01-Jan-1959", "Average Rating": 4.24, "Number of Ratings": 145, "Popularity Score": 4.195}, {"Rank": 25, "Title": "Secrets & Lies (1996)", "Genres": "Drama", "Release Date": "04-Oct-1996", "Average Rating": 4.22, "Number of Ratings": 134, "Popularity Score": 4.175}];
+    const cfData = {"1": {"history": [{"Title": "Empire Strikes Back, The (1980)", "Genres": "Action|Adventure|Drama|Romance|Sci-Fi|War", "Rating Given": 5.0}, {"Title": "Monty Python and the Holy Grail (1974)", "Genres": "Comedy", "Rating Given": 5.0}, {"Title": "Jean de Florette (1986)", "Genres": "Drama", "Rating Given": 5.0}, {"Title": "Reservoir Dogs (1992)", "Genres": "Crime|Thriller", "Rating Given": 4.0}], "recommendations": [{"rank": 1, "item_id": 489, "title": "Notorious (1946)", "genres": "Film-Noir|Romance|Thriller", "release_date": "01-Jan-1946", "score": 5.0, "explanation": "Liked by 2 users who share your taste"}, {"rank": 2, "item_id": 492, "title": "East of Eden (1955)", "genres": "Drama", "release_date": "01-Jan-1955", "score": 5.0, "explanation": "Liked by 3 users who share your taste"}, {"rank": 3, "item_id": 516, "title": "Local Hero (1983)", "genres": "Comedy", "release_date": "01-Jan-1983", "score": 5.0, "explanation": "Liked by 2 users who share your taste"}, {"rank": 4, "item_id": 525, "title": "Big Sleep, The (1946)", "genres": "Film-Noir|Mystery", "release_date": "01-Jan-1946", "score": 5.0, "explanation": "Liked by 5 users who share your taste"}, {"rank": 5, "item_id": 645, "title": "Paris Is Burning (1990)", "genres": "Documentary", "release_date": "01-Jan-1990", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 6, "item_id": 656, "title": "M (1931)", "genres": "Crime|Film-Noir|Thriller", "release_date": "01-Jan-1931", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}]}, "2": {"history": [{"Title": "English Patient, The (1996)", "Genres": "Drama|Romance|War", "Rating Given": 4.0}, {"Title": "Contact (1997)", "Genres": "Drama|Sci-Fi", "Rating Given": 3.0}, {"Title": "Ice Storm, The (1997)", "Genres": "Drama", "Rating Given": 3.0}, {"Title": "Devil's Advocate, The (1997)", "Genres": "Crime|Horror|Mystery|Thriller", "Rating Given": 3.0}], "recommendations": [{"rank": 1, "item_id": 57, "title": "Priest (1994)", "genres": "Drama", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 2, "item_id": 119, "title": "Maya Lin: A Strong Clear Vision (1994)", "genres": "Documentary", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 3, "item_id": 171, "title": "Delicatessen (1991)", "genres": "Comedy|Sci-Fi", "release_date": "01-Jan-1991", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 4, "item_id": 192, "title": "Raging Bull (1980)", "genres": "Drama", "release_date": "01-Jan-1980", "score": 5.0, "explanation": "Liked by 2 users who share your taste"}, {"rank": 5, "item_id": 265, "title": "Hunt for Red October, The (1990)", "genres": "Action|Thriller", "release_date": "01-Jan-1990", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 6, "item_id": 345, "title": "Deconstructing Harry (1997)", "genres": "Comedy|Drama", "release_date": "01-Jan-1997", "score": 5.0, "explanation": "Liked by 2 users who share your taste"}]}, "3": {"history": [{"Title": "Air Force One (1997)", "Genres": "Action|Thriller", "Rating Given": 2.0}, {"Title": "L.A. Confidential (1997)", "Genres": "Crime|Film-Noir|Mystery|Thriller", "Rating Given": 2.0}, {"Title": "Apostle, The (1997)", "Genres": "Drama", "Rating Given": 4.0}, {"Title": "Game, The (1997)", "Genres": "Mystery|Thriller", "Rating Given": 2.0}], "recommendations": [{"rank": 1, "item_id": 119, "title": "Maya Lin: A Strong Clear Vision (1994)", "genres": "Documentary", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 2, "item_id": 814, "title": "Great Day in Harlem, A (1994)", "genres": "Documentary", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 3, "item_id": 1122, "title": "They Made Me a Criminal (1939)", "genres": "Crime|Drama", "release_date": "01-Jan-1939", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 4, "item_id": 1189, "title": "Prefontaine (1997)", "genres": "Drama", "release_date": "24-Jan-1997", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 5, "item_id": 1293, "title": "Star Kid (1997)", "genres": "Adventure|Children's|Fantasy|Sci-Fi", "release_date": "16-Jan-1998", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 6, "item_id": 1450, "title": "Golden Earrings (1947)", "genres": "Adventure|Romance", "release_date": "01-Jan-1947", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}]}, "5": {"history": [{"Title": "unknown", "Genres": "unknown", "Rating Given": 4.0}, {"Title": "Star Trek: First Contact (1996)", "Genres": "Action|Adventure|Sci-Fi", "Rating Given": 4.0}, {"Title": "Jackie Chan's First Strike (1996)", "Genres": "Action", "Rating Given": 4.0}, {"Title": "Independence Day (ID4) (1996)", "Genres": "Action|Sci-Fi|War", "Rating Given": 4.0}], "recommendations": [{"rank": 1, "item_id": 1122, "title": "They Made Me a Criminal (1939)", "genres": "Crime|Drama", "release_date": "01-Jan-1939", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 2, "item_id": 1189, "title": "Prefontaine (1997)", "genres": "Drama", "release_date": "24-Jan-1997", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 3, "item_id": 1293, "title": "Star Kid (1997)", "genres": "Adventure|Children's|Fantasy|Sci-Fi", "release_date": "16-Jan-1998", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 4, "item_id": 1294, "title": "Ayn Rand: A Sense of Life (1997)", "genres": "Documentary", "release_date": "13-Feb-1998", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 5, "item_id": 1450, "title": "Golden Earrings (1947)", "genres": "Adventure|Romance", "release_date": "01-Jan-1947", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 6, "item_id": 1467, "title": "Saint of Fort Washington, The (1993)", "genres": "Drama", "release_date": "01-Jan-1993", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}]}, "10": {"history": [{"Title": "English Patient, The (1996)", "Genres": "Drama|Romance|War", "Rating Given": 4.0}, {"Title": "L.A. Confidential (1997)", "Genres": "Crime|Film-Noir|Mystery|Thriller", "Rating Given": 4.0}, {"Title": "Full Monty, The (1997)", "Genres": "Comedy", "Rating Given": 4.0}, {"Title": "Everyone Says I Love You (1996)", "Genres": "Comedy|Musical|Romance", "Rating Given": 3.0}], "recommendations": [{"rank": 1, "item_id": 57, "title": "Priest (1994)", "genres": "Drama", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Liked by 4 users who share your taste"}, {"rank": 2, "item_id": 119, "title": "Maya Lin: A Strong Clear Vision (1994)", "genres": "Documentary", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 3, "item_id": 262, "title": "In the Company of Men (1997)", "genres": "Drama", "release_date": "01-Aug-1997", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 4, "item_id": 305, "title": "Ice Storm, The (1997)", "genres": "Drama", "release_date": "01-Jan-1997", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 5, "item_id": 528, "title": "Killing Fields, The (1984)", "genres": "Drama|War", "release_date": "01-Jan-1984", "score": 5.0, "explanation": "Liked by 15 users who share your taste"}, {"rank": 6, "item_id": 543, "title": "Mis\u00e9rables, Les (1995)", "genres": "Drama|Musical", "release_date": "01-Jan-1995", "score": 5.0, "explanation": "Liked by 2 users who share your taste"}]}, "25": {"history": [{"Title": "Full Monty, The (1997)", "Genres": "Comedy", "Rating Given": 4.0}, {"Title": "Terminator, The (1984)", "Genres": "Action|Sci-Fi|Thriller", "Rating Given": 4.0}, {"Title": "North by Northwest (1959)", "Genres": "Comedy|Thriller", "Rating Given": 4.0}, {"Title": "It Happened One Night (1934)", "Genres": "Comedy", "Rating Given": 4.0}], "recommendations": [{"rank": 1, "item_id": 12, "title": "Usual Suspects, The (1995)", "genres": "Crime|Thriller", "release_date": "14-Aug-1995", "score": 5.0, "explanation": "Liked by 11 users who share your taste"}, {"rank": 2, "item_id": 59, "title": "Three Colors: Red (1994)", "genres": "Drama", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 3, "item_id": 61, "title": "Three Colors: White (1994)", "genres": "Drama", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 4, "item_id": 119, "title": "Maya Lin: A Strong Clear Vision (1994)", "genres": "Documentary", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 5, "item_id": 126, "title": "Spitfire Grill, The (1996)", "genres": "Drama", "release_date": "06-Sep-1996", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 6, "item_id": 165, "title": "Jean de Florette (1986)", "genres": "Drama", "release_date": "01-Jan-1986", "score": 5.0, "explanation": "Liked by 2 users who share your taste"}]}, "50": {"history": [{"Title": "Chasing Amy (1997)", "Genres": "Drama|Romance", "Rating Given": 4.0}, {"Title": "Everyone Says I Love You (1996)", "Genres": "Comedy|Musical|Romance", "Rating Given": 5.0}, {"Title": "Scream (1996)", "Genres": "Horror|Thriller", "Rating Given": 4.0}, {"Title": "Lost Highway (1997)", "Genres": "Mystery", "Rating Given": 5.0}], "recommendations": [{"rank": 1, "item_id": 2, "title": "GoldenEye (1995)", "genres": "Action|Adventure|Thriller", "release_date": "01-Jan-1995", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 2, "item_id": 55, "title": "Professional, The (1994)", "genres": "Crime|Drama|Romance|Thriller", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 3, "item_id": 119, "title": "Maya Lin: A Strong Clear Vision (1994)", "genres": "Documentary", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Baseline item rating (score: 5.00)"}, {"rank": 4, "item_id": 309, "title": "Deceiver (1997)", "genres": "Crime", "release_date": "01-Jan-1997", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 5, "item_id": 316, "title": "As Good As It Gets (1997)", "genres": "Comedy|Drama", "release_date": "23-Dec-1997", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}, {"rank": 6, "item_id": 566, "title": "Clear and Present Danger (1994)", "genres": "Action|Adventure|Thriller", "release_date": "01-Jan-1994", "score": 5.0, "explanation": "Liked by 1 users who share your taste"}]}};
+    const cbData = {"1": {"title": "Toy Story (1995)", "genres": "Animation|Children's|Comedy", "release_date": "01-Jan-1995", "similar_movies": [{"rank": 1, "item_id": 422, "title": "Aladdin and the King of Thieves (1996)", "genres": "Animation|Children's|Comedy", "similarity_score": 0.572, "explanation": "Similar to 'Toy Story (1995)' in genre (Animation|Children's|Comedy) and content keywords"}, {"rank": 2, "item_id": 1219, "title": "Goofy Movie, A (1995)", "genres": "Animation|Children's|Comedy|Romance", "similarity_score": 0.565, "explanation": "Similar to 'Toy Story (1995)' in genre (Animation|Children's|Comedy|Romance) and content keywords"}, {"rank": 3, "item_id": 1066, "title": "Balto (1995)", "genres": "Animation|Children's", "similarity_score": 0.539, "explanation": "Similar to 'Toy Story (1995)' in genre (Animation|Children's) and content keywords"}, {"rank": 4, "item_id": 1470, "title": "Gumby: The Movie (1995)", "genres": "Animation|Children's", "similarity_score": 0.486, "explanation": "Similar to 'Toy Story (1995)' in genre (Animation|Children's) and content keywords"}, {"rank": 5, "item_id": 95, "title": "Aladdin (1992)", "genres": "Animation|Children's|Comedy|Musical", "similarity_score": 0.482, "explanation": "Similar to 'Toy Story (1995)' in genre (Animation|Children's|Comedy|Musical) and content keywords"}, {"rank": 6, "item_id": 625, "title": "Sword in the Stone, The (1963)", "genres": "Animation|Children's", "similarity_score": 0.471, "explanation": "Similar to 'Toy Story (1995)' in genre (Animation|Children's) and content keywords"}]}, "50": {"title": "Star Wars (1977)", "genres": "Action|Adventure|Romance|Sci-Fi|War", "release_date": "01-Jan-1977", "similar_movies": [{"rank": 1, "item_id": 181, "title": "Return of the Jedi (1983)", "genres": "Action|Adventure|Romance|Sci-Fi|War", "similarity_score": 0.758, "explanation": "Similar to 'Star Wars (1977)' in genre (Action|Adventure|Romance|Sci-Fi|War) and content keywords"}, {"rank": 2, "item_id": 172, "title": "Empire Strikes Back, The (1980)", "genres": "Action|Adventure|Drama|Romance|Sci-Fi|War", "similarity_score": 0.638, "explanation": "Similar to 'Star Wars (1977)' in genre (Action|Adventure|Drama|Romance|Sci-Fi|War) and content keywords"}, {"rank": 3, "item_id": 271, "title": "Starship Troopers (1997)", "genres": "Action|Adventure|Sci-Fi|War", "similarity_score": 0.614, "explanation": "Similar to 'Star Wars (1977)' in genre (Action|Adventure|Sci-Fi|War) and content keywords"}, {"rank": 4, "item_id": 498, "title": "African Queen, The (1951)", "genres": "Action|Adventure|Romance|War", "similarity_score": 0.467, "explanation": "Similar to 'Star Wars (1977)' in genre (Action|Adventure|Romance|War) and content keywords"}, {"rank": 5, "item_id": 1239, "title": "Cutthroat Island (1995)", "genres": "Action|Adventure|Romance", "similarity_score": 0.404, "explanation": "Similar to 'Star Wars (1977)' in genre (Action|Adventure|Romance) and content keywords"}, {"rank": 6, "item_id": 121, "title": "Independence Day (ID4) (1996)", "genres": "Action|Sci-Fi|War", "similarity_score": 0.371, "explanation": "Similar to 'Star Wars (1977)' in genre (Action|Sci-Fi|War) and content keywords"}]}, "56": {"title": "Pulp Fiction (1994)", "genres": "Crime|Drama", "release_date": "01-Jan-1994", "similar_movies": [{"rank": 1, "item_id": 1194, "title": "Once Were Warriors (1994)", "genres": "Crime|Drama", "similarity_score": 0.586, "explanation": "Similar to 'Pulp Fiction (1994)' in genre (Crime|Drama) and content keywords"}, {"rank": 2, "item_id": 628, "title": "Sleepers (1996)", "genres": "Crime|Drama", "similarity_score": 0.501, "explanation": "Similar to 'Pulp Fiction (1994)' in genre (Crime|Drama) and content keywords"}, {"rank": 3, "item_id": 911, "title": "Twilight (1998)", "genres": "Crime|Drama", "similarity_score": 0.472, "explanation": "Similar to 'Pulp Fiction (1994)' in genre (Crime|Drama) and content keywords"}, {"rank": 4, "item_id": 1439, "title": "Jason's Lyric (1994)", "genres": "Crime|Drama", "similarity_score": 0.441, "explanation": "Similar to 'Pulp Fiction (1994)' in genre (Crime|Drama) and content keywords"}, {"rank": 5, "item_id": 1453, "title": "Angel on My Shoulder (1946)", "genres": "Crime|Drama", "similarity_score": 0.393, "explanation": "Similar to 'Pulp Fiction (1994)' in genre (Crime|Drama) and content keywords"}, {"rank": 6, "item_id": 1069, "title": "Amateur (1994)", "genres": "Crime|Drama|Thriller", "similarity_score": 0.392, "explanation": "Similar to 'Pulp Fiction (1994)' in genre (Crime|Drama|Thriller) and content keywords"}]}, "127": {"title": "Godfather, The (1972)", "genres": "Action|Crime|Drama", "release_date": "01-Jan-1972", "similar_movies": [{"rank": 1, "item_id": 187, "title": "Godfather: Part II, The (1974)", "genres": "Action|Crime|Drama", "similarity_score": 0.673, "explanation": "Similar to 'Godfather, The (1972)' in genre (Action|Crime|Drama) and content keywords"}, {"rank": 2, "item_id": 1586, "title": "Lashou shentan (1992)", "genres": "Action|Crime|Drama", "similarity_score": 0.598, "explanation": "Similar to 'Godfather, The (1972)' in genre (Action|Crime|Drama) and content keywords"}, {"rank": 3, "item_id": 1478, "title": "Dead Presidents (1995)", "genres": "Action|Crime|Drama", "similarity_score": 0.56, "explanation": "Similar to 'Godfather, The (1972)' in genre (Action|Crime|Drama) and content keywords"}, {"rank": 4, "item_id": 806, "title": "Menace II Society (1993)", "genres": "Action|Crime|Drama", "similarity_score": 0.527, "explanation": "Similar to 'Godfather, The (1972)' in genre (Action|Crime|Drama) and content keywords"}, {"rank": 5, "item_id": 1277, "title": "Set It Off (1996)", "genres": "Action|Crime", "similarity_score": 0.414, "explanation": "Similar to 'Godfather, The (1972)' in genre (Action|Crime) and content keywords"}, {"rank": 6, "item_id": 628, "title": "Sleepers (1996)", "genres": "Crime|Drama", "similarity_score": 0.398, "explanation": "Similar to 'Godfather, The (1972)' in genre (Crime|Drama) and content keywords"}]}, "181": {"title": "Return of the Jedi (1983)", "genres": "Action|Adventure|Romance|Sci-Fi|War", "release_date": "14-Mar-1997", "similar_movies": [{"rank": 1, "item_id": 50, "title": "Star Wars (1977)", "genres": "Action|Adventure|Romance|Sci-Fi|War", "similarity_score": 0.758, "explanation": "Similar to 'Return of the Jedi (1983)' in genre (Action|Adventure|Romance|Sci-Fi|War) and content keywords"}, {"rank": 2, "item_id": 172, "title": "Empire Strikes Back, The (1980)", "genres": "Action|Adventure|Drama|Romance|Sci-Fi|War", "similarity_score": 0.547, "explanation": "Similar to 'Return of the Jedi (1983)' in genre (Action|Adventure|Drama|Romance|Sci-Fi|War) and content keywords"}, {"rank": 3, "item_id": 271, "title": "Starship Troopers (1997)", "genres": "Action|Adventure|Sci-Fi|War", "similarity_score": 0.526, "explanation": "Similar to 'Return of the Jedi (1983)' in genre (Action|Adventure|Sci-Fi|War) and content keywords"}, {"rank": 4, "item_id": 498, "title": "African Queen, The (1951)", "genres": "Action|Adventure|Romance|War", "similarity_score": 0.4, "explanation": "Similar to 'Return of the Jedi (1983)' in genre (Action|Adventure|Romance|War) and content keywords"}, {"rank": 5, "item_id": 1239, "title": "Cutthroat Island (1995)", "genres": "Action|Adventure|Romance", "similarity_score": 0.347, "explanation": "Similar to 'Return of the Jedi (1983)' in genre (Action|Adventure|Romance) and content keywords"}, {"rank": 6, "item_id": 121, "title": "Independence Day (ID4) (1996)", "genres": "Action|Sci-Fi|War", "similarity_score": 0.318, "explanation": "Similar to 'Return of the Jedi (1983)' in genre (Action|Sci-Fi|War) and content keywords"}]}, "98": {"title": "Silence of the Lambs, The (1991)", "genres": "Drama|Thriller", "release_date": "01-Jan-1991", "similar_movies": [{"rank": 1, "item_id": 741, "title": "Last Supper, The (1995)", "genres": "Drama|Thriller", "similarity_score": 0.523, "explanation": "Similar to 'Silence of the Lambs, The (1991)' in genre (Drama|Thriller) and content keywords"}, {"rank": 2, "item_id": 678, "title": "Volcano (1997)", "genres": "Drama|Thriller", "similarity_score": 0.514, "explanation": "Similar to 'Silence of the Lambs, The (1991)' in genre (Drama|Thriller) and content keywords"}, {"rank": 3, "item_id": 939, "title": "Murder in the First (1995)", "genres": "Drama|Thriller", "similarity_score": 0.403, "explanation": "Similar to 'Silence of the Lambs, The (1991)' in genre (Drama|Thriller) and content keywords"}, {"rank": 4, "item_id": 1651, "title": "Spanish Prisoner, The (1997)", "genres": "Drama|Thriller", "similarity_score": 0.383, "explanation": "Similar to 'Silence of the Lambs, The (1991)' in genre (Drama|Thriller) and content keywords"}, {"rank": 5, "item_id": 106, "title": "Diabolique (1996)", "genres": "Drama|Thriller", "similarity_score": 0.382, "explanation": "Similar to 'Silence of the Lambs, The (1991)' in genre (Drama|Thriller) and content keywords"}, {"rank": 6, "item_id": 979, "title": "Trigger Effect, The (1996)", "genres": "Drama|Thriller", "similarity_score": 0.382, "explanation": "Similar to 'Silence of the Lambs, The (1991)' in genre (Drama|Thriller) and content keywords"}]}, "7": {"title": "Twelve Monkeys (1995)", "genres": "Drama|Sci-Fi", "release_date": "01-Jan-1995", "similar_movies": [{"rank": 1, "item_id": 258, "title": "Contact (1997)", "genres": "Drama|Sci-Fi", "similarity_score": 0.607, "explanation": "Similar to 'Twelve Monkeys (1995)' in genre (Drama|Sci-Fi) and content keywords"}, {"rank": 2, "item_id": 429, "title": "Day the Earth Stood Still, The (1951)", "genres": "Drama|Sci-Fi", "similarity_score": 0.505, "explanation": "Similar to 'Twelve Monkeys (1995)' in genre (Drama|Sci-Fi) and content keywords"}, {"rank": 3, "item_id": 239, "title": "Sneakers (1992)", "genres": "Crime|Drama|Sci-Fi", "similarity_score": 0.449, "explanation": "Similar to 'Twelve Monkeys (1995)' in genre (Crime|Drama|Sci-Fi) and content keywords"}, {"rank": 4, "item_id": 270, "title": "Gattaca (1997)", "genres": "Drama|Sci-Fi|Thriller", "similarity_score": 0.434, "explanation": "Similar to 'Twelve Monkeys (1995)' in genre (Drama|Sci-Fi|Thriller) and content keywords"}, {"rank": 5, "item_id": 1006, "title": "Until the End of the World (Bis ans Ende der Welt) (1991)", "genres": "Drama|Sci-Fi", "similarity_score": 0.383, "explanation": "Similar to 'Twelve Monkeys (1995)' in genre (Drama|Sci-Fi) and content keywords"}, {"rank": 6, "item_id": 1590, "title": "To Have, or Not (1995)", "genres": "Drama", "similarity_score": 0.272, "explanation": "Similar to 'Twelve Monkeys (1995)' in genre (Drama) and content keywords"}]}, "28": {"title": "Apollo 13 (1995)", "genres": "Action|Drama|Thriller", "release_date": "01-Jan-1995", "similar_movies": [{"rank": 1, "item_id": 1025, "title": "Fire Down Below (1997)", "genres": "Action|Drama|Thriller", "similarity_score": 0.609, "explanation": "Similar to 'Apollo 13 (1995)' in genre (Action|Drama|Thriller) and content keywords"}, {"rank": 2, "item_id": 1491, "title": "Tough and Deadly (1995)", "genres": "Action|Drama|Thriller", "similarity_score": 0.571, "explanation": "Similar to 'Apollo 13 (1995)' in genre (Action|Drama|Thriller) and content keywords"}, {"rank": 3, "item_id": 54, "title": "Outbreak (1995)", "genres": "Action|Drama|Thriller", "similarity_score": 0.566, "explanation": "Similar to 'Apollo 13 (1995)' in genre (Action|Drama|Thriller) and content keywords"}, {"rank": 4, "item_id": 1556, "title": "Condition Red (1995)", "genres": "Action|Drama|Thriller", "similarity_score": 0.499, "explanation": "Similar to 'Apollo 13 (1995)' in genre (Action|Drama|Thriller) and content keywords"}, {"rank": 5, "item_id": 244, "title": "Smilla's Sense of Snow (1997)", "genres": "Action|Drama|Thriller", "similarity_score": 0.466, "explanation": "Similar to 'Apollo 13 (1995)' in genre (Action|Drama|Thriller) and content keywords"}, {"rank": 6, "item_id": 1559, "title": "Hostile Intentions (1994)", "genres": "Action|Drama|Thriller", "similarity_score": 0.425, "explanation": "Similar to 'Apollo 13 (1995)' in genre (Action|Drama|Thriller) and content keywords"}]}, "69": {"title": "Forrest Gump (1994)", "genres": "Comedy|Romance|War", "release_date": "01-Jan-1994", "similar_movies": [{"rank": 1, "item_id": 785, "title": "Only You (1994)", "genres": "Comedy|Romance", "similarity_score": 0.429, "explanation": "Similar to 'Forrest Gump (1994)' in genre (Comedy|Romance) and content keywords"}, {"rank": 2, "item_id": 796, "title": "Speechless (1994)", "genres": "Comedy|Romance", "similarity_score": 0.429, "explanation": "Similar to 'Forrest Gump (1994)' in genre (Comedy|Romance) and content keywords"}, {"rank": 3, "item_id": 738, "title": "Threesome (1994)", "genres": "Comedy|Romance", "similarity_score": 0.429, "explanation": "Similar to 'Forrest Gump (1994)' in genre (Comedy|Romance) and content keywords"}, {"rank": 4, "item_id": 49, "title": "I.Q. (1994)", "genres": "Comedy|Romance", "similarity_score": 0.429, "explanation": "Similar to 'Forrest Gump (1994)' in genre (Comedy|Romance) and content keywords"}, {"rank": 5, "item_id": 1152, "title": "In Love and War (1996)", "genres": "Romance|War", "similarity_score": 0.403, "explanation": "Similar to 'Forrest Gump (1994)' in genre (Romance|War) and content keywords"}, {"rank": 6, "item_id": 1357, "title": "For the Moment (1994)", "genres": "Romance|War", "similarity_score": 0.387, "explanation": "Similar to 'Forrest Gump (1994)' in genre (Romance|War) and content keywords"}]}, "82": {"title": "Jurassic Park (1993)", "genres": "Action|Adventure|Sci-Fi", "release_date": "01-Jan-1993", "similar_movies": [{"rank": 1, "item_id": 62, "title": "Stargate (1994)", "genres": "Action|Adventure|Sci-Fi", "similarity_score": 0.664, "explanation": "Similar to 'Jurassic Park (1993)' in genre (Action|Adventure|Sci-Fi) and content keywords"}, {"rank": 2, "item_id": 252, "title": "Lost World: Jurassic Park, The (1997)", "genres": "Action|Adventure|Sci-Fi|Thriller", "similarity_score": 0.635, "explanation": "Similar to 'Jurassic Park (1993)' in genre (Action|Adventure|Sci-Fi|Thriller) and content keywords"}, {"rank": 3, "item_id": 897, "title": "Time Tracers (1995)", "genres": "Action|Adventure|Sci-Fi", "similarity_score": 0.633, "explanation": "Similar to 'Jurassic Park (1993)' in genre (Action|Adventure|Sci-Fi) and content keywords"}, {"rank": 4, "item_id": 358, "title": "Spawn (1997)", "genres": "Action|Adventure|Sci-Fi|Thriller", "similarity_score": 0.529, "explanation": "Similar to 'Jurassic Park (1993)' in genre (Action|Adventure|Sci-Fi|Thriller) and content keywords"}, {"rank": 5, "item_id": 222, "title": "Star Trek: First Contact (1996)", "genres": "Action|Adventure|Sci-Fi", "similarity_score": 0.5, "explanation": "Similar to 'Jurassic Park (1993)' in genre (Action|Adventure|Sci-Fi) and content keywords"}, {"rank": 6, "item_id": 380, "title": "Star Trek: Generations (1994)", "genres": "Action|Adventure|Sci-Fi", "similarity_score": 0.495, "explanation": "Similar to 'Jurassic Park (1993)' in genre (Action|Adventure|Sci-Fi) and content keywords"}]}};
+    const hybData = [{"title": "Empire Strikes Back, The (1980)", "genres": "Action | Adventure | Sci-Fi", "cf": 4.88, "cb": 4.6}, {"title": "Raiders of the Lost Ark (1981)", "genres": "Action | Adventure", "cf": 4.82, "cb": 4.3}, {"title": "Aliens (1986)", "genres": "Action | Sci-Fi | Thriller", "cf": 4.65, "cb": 4.45}, {"title": "Terminator 2: Judgment Day (1991)", "genres": "Action | Sci-Fi | Thriller", "cf": 4.58, "cb": 4.5}, {"title": "Fargo (1996)", "genres": "Crime | Drama | Thriller", "cf": 4.6, "cb": 3.1}, {"title": "Toy Story (1995)", "genres": "Animation | Children's | Comedy", "cf": 4.3, "cb": 2.9}, {"title": "Godfather, The (1972)", "genres": "Action | Crime | Drama", "cf": 4.75, "cb": 3.4}, {"title": "Twelve Monkeys (1995)", "genres": "Drama | Sci-Fi", "cf": 4.45, "cb": 4.2}];
+
+    // 1. Populate Algorithm 1: Popularity Table
+    function renderPopTable(count) {
+        const tbody = document.getElementById('popTableBody');
+        tbody.innerHTML = '';
+        popData.slice(0, count).forEach(m => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><b>#${m.Rank}</b></td>
+                <td class="fw-bold">${m.Title}</td>
+                <td><span class="badge-genre">${m.Genres}</span></td>
+                <td>${m['Average Rating'].toFixed(2)} ★</td>
+                <td>${m['Number of Ratings'].toLocaleString()}</td>
+                <td><span class="badge-score">${m['Popularity Score'].toFixed(3)}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    document.getElementById('popCountSelect').addEventListener('change', (e) => {
+        renderPopTable(parseInt(e.target.value));
+    });
+    renderPopTable(10);
+
+    // 2. Populate Algorithm 2: Collaborative Filtering
+    function renderCF(uid) {
+        const user = cfData[uid];
+        const histDiv = document.getElementById('cfUserHistory');
+        if (user && user.history) {
+            histDiv.innerHTML = user.history.map(h => `<span><b>${h.Title}</b> (${h['Rating Given']}★)</span>`).join(' &bull; ');
+        }
+
+        const recsDiv = document.getElementById('cfRecsList');
+        recsDiv.innerHTML = '';
+        if (user && user.recommendations) {
+            user.recommendations.forEach(r => {
+                recsDiv.innerHTML += `
+                    <div class="rec-card-box">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-6">#${r.rank} ${r.title}</span>
+                            <span class="badge-score">Predicted Score: ${r.score.toFixed(2)} / 5.0</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="badge-genre">${r.genres}</span>
+                            <span class="text-muted small">Release: ${r.release_date}</span>
+                        </div>
+                        <div class="mt-2 text-muted small"><i class="fa-solid fa-lightbulb text-warning me-1"></i> ${r.explanation}</div>
+                    </div>
+                `;
+            });
+        }
+    }
+    document.getElementById('cfUserSelect').addEventListener('change', (e) => {
+        renderCF(parseInt(e.target.value));
+    });
+    renderCF(1);
+
+    // 3. Populate Algorithm 3: Content-Based
+    function renderCB(mid) {
+        const movie = cbData[mid];
+        const detailsDiv = document.getElementById('cbMovieDetails');
+        if (movie) {
+            detailsDiv.innerHTML = `<b>${movie.title}</b> | Genres: <span class="badge-genre">${movie.genres}</span> | Year: ${movie.release_date}`;
+        }
+
+        const recsDiv = document.getElementById('cbRecsList');
+        recsDiv.innerHTML = '';
+        if (movie && movie.similar_movies) {
+            movie.similar_movies.forEach(s => {
+                const matchPct = Math.round(s.similarity_score * 100);
+                recsDiv.innerHTML += `
+                    <div class="rec-card-box" style="border-left-color: #dc2626;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-6">#${s.rank} ${s.title}</span>
+                            <span class="badge bg-danger">Genre Match: ${matchPct}%</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="badge-genre">${s.genres}</span>
+                            <span class="text-muted small">Cosine Similarity: ${s.similarity_score.toFixed(3)}</span>
+                        </div>
+                        <div class="mt-2 text-muted small"><i class="fa-solid fa-lightbulb text-warning me-1"></i> ${s.explanation}</div>
+                    </div>
+                `;
+            });
+        }
+    }
+    document.getElementById('cbMovieSelect').addEventListener('change', (e) => {
+        renderCB(parseInt(e.target.value));
+    });
+    renderCB(1);
+
+    // 4. Populate Algorithm 4: Hybrid Simulator
+    function updateHybridLive(alpha) {
+        const pctCollab = Math.round(alpha * 100);
+        const pctContent = 100 - pctCollab;
+        document.getElementById('alphaDisplayLive').textContent = `α = ${alpha.toFixed(2)} (${pctCollab}% Collaborative / ${pctContent}% Content)`;
+
+        const tbody = document.getElementById('hybSimTableBody');
+        tbody.innerHTML = '';
+        hybData.forEach(m => {
+            const hybrid = (alpha * m.cf) + ((1 - alpha) * m.cb);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="fw-bold">${m.title}</td>
+                <td><span class="badge-genre">${m.genres}</span></td>
+                <td>${m.cf.toFixed(2)} ★</td>
+                <td>${m.cb.toFixed(2)} ★</td>
+                <td><span class="badge-score">${hybrid.toFixed(2)} / 5.0</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    document.getElementById('alphaSliderLive').addEventListener('input', (e) => {
+        updateHybridLive(parseFloat(e.target.value));
+    });
+    updateHybridLive(0.5);
+
+    // Charts
+    new Chart(document.getElementById('chartRatings').getContext('2d'), {
         type: 'bar',
         data: {
             labels: ['1 Star', '2 Stars', '3 Stars', '4 Stars', '5 Stars'],
@@ -575,42 +652,7 @@
         }
     });
 
-    // Alpha sensitivity chart
-    const alphaVals = [0.0, 0.2, 0.4, 0.5, 0.6, 0.8, 1.0];
-    const ndcgVals = [0.156, 0.156, 0.155, 0.150, 0.147, 0.141, 0.140];
-    const covVals = [0.095, 0.095, 0.102, 0.112, 0.118, 0.111, 0.094];
-
-    const ctxAlpha = document.getElementById('alphaChart').getContext('2d');
-    new Chart(ctxAlpha, {
-        type: 'line',
-        data: {
-            labels: alphaVals,
-            datasets: [
-                {
-                    label: 'NDCG@10 (Ranking Quality)',
-                    data: ndcgVals,
-                    borderColor: '#2563eb',
-                    backgroundColor: '#2563eb',
-                    tension: 0.3
-                },
-                {
-                    label: 'Catalog Coverage@10',
-                    data: covVals,
-                    borderColor: '#ec4899',
-                    backgroundColor: '#ec4899',
-                    tension: 0.3
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            scales: { x: { title: { display: true, text: 'Alpha (Collaborative Weight)' } } }
-        }
-    });
-
-    // Benchmark bar chart
-    const ctxBench = document.getElementById('benchmarkBarChart').getContext('2d');
-    new Chart(ctxBench, {
+    new Chart(document.getElementById('chartBench').getContext('2d'), {
         type: 'bar',
         data: {
             labels: ['Popularity Baseline', 'Collaborative (User)', 'Collaborative (Item)', 'Content-Based', 'Hybrid (alpha=0.5)'],
@@ -634,55 +676,13 @@
             scales: { y: { beginAtZero: true, max: 0.30 } }
         }
     });
-
-    // Interactive Hybrid Simulator
-    const sampleMovies = [
-        { title: "Star Wars (1977)", genres: "Action | Sci-Fi", cf: 4.85, cb: 4.50 },
-        { title: "Empire Strikes Back (1980)", genres: "Action | Sci-Fi", cf: 4.78, cb: 4.60 },
-        { title: "Toy Story (1995)", genres: "Animation | Comedy", cf: 4.40, cb: 3.20 },
-        { title: "Raiders of the Lost Ark (1981)", genres: "Action | Adventure", cf: 4.70, cb: 4.10 },
-        { title: "Fargo (1996)", genres: "Crime | Drama", cf: 4.55, cb: 2.80 }
-    ];
-
-    function updateHybridTable(alpha) {
-        document.getElementById('alphaDisplay').textContent = `α = ${alpha.toFixed(2)}`;
-        const tbody = document.getElementById('hybridSimBody');
-        tbody.innerHTML = '';
-
-        sampleMovies.forEach(m => {
-            const hybrid = (alpha * m.cf) + ((1 - alpha) * m.cb);
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td class="fw-bold">${m.title}</td>
-                <td><span class="badge-genre">${m.genres}</span></td>
-                <td>${m.cf.toFixed(2)} ★</td>
-                <td>${m.cb.toFixed(2)} ★</td>
-                <td><span class="badge-score">${hybrid.toFixed(2)} / 5.0</span></td>
-            `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    const slider = document.getElementById('alphaSlider');
-    slider.addEventListener('input', (e) => updateHybridTable(parseFloat(e.target.value)));
-    updateHybridTable(0.5);
-
-    // Search filter for table
-    document.getElementById('movieSearch').addEventListener('keyup', function() {
-        const val = this.value.toLowerCase();
-        const rows = document.querySelectorAll('#moviesTable tbody tr');
-        rows.forEach(r => {
-            const text = r.textContent.toLowerCase();
-            r.style.display = text.includes(val) ? '' : 'none';
-        });
-    });
 </script>
 
 <footer class="text-center text-muted py-4 small">
-    B.Tech Computer Science and Engineering (Data Science) Final Year Project &copy; 2026
+    Final-Year B.Tech Computer Science and Engineering (Data Science) Project &copy; 2026
 </footer>
 
-<!-- Bootstrap JS -->
+<!-- Bootstrap JS Bundle -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
