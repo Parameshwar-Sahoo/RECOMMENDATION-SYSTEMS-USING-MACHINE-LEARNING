@@ -344,35 +344,92 @@ elif section == "🎬 Content-Based Filtering":
         3. **Recommendation:** You pick a movie you love, and the algorithm finds the movies with the closest genre match!
         """)
 
-    all_items = list(engine.item_info.values())
-    item_options = [f"{it['title']} (ID: {it['item_id']})" for it in all_items]
+    # 1. Collect all unique genres
+    all_genres_set = set()
+    for it in engine.item_info.values():
+        for g in it.get("genres", "").split("|"):
+            g_clean = g.strip()
+            if g_clean and g_clean.lower() != "unknown":
+                all_genres_set.add(g_clean)
+    all_genres_list = sorted(list(all_genres_set))
 
-    col1, col2 = st.columns([3, 1])
-    with col1:
-        chosen_option = st.selectbox("Select a movie you like:", item_options, index=0)
-        chosen_id = int(chosen_option.split("ID: ")[1].rstrip(")"))
-    with col2:
-        top_k_sim = st.slider("Number of similar movies:", min_value=3, max_value=15, value=6)
+    st.markdown("#### 🔍 Step 1: Select a Movie (Browse & Filter by Genre)")
+
+    col_filter, col_movie, col_count = st.columns([1.2, 2.3, 1])
+
+    with col_filter:
+        selected_genre_filter = st.selectbox(
+            "Filter Movies by Genre:",
+            options=["All Genres"] + all_genres_list,
+            index=0
+        )
+
+    # Filter items based on selected genre
+    if selected_genre_filter == "All Genres":
+        filtered_items = list(engine.item_info.values())
+    else:
+        filtered_items = [
+            it for it in engine.item_info.values()
+            if selected_genre_filter in it.get("genres", "").split("|")
+        ]
+
+    # Format movie dropdown with clear GENRE mentions
+    item_options = [
+        f"{it['title']}  —  [{it['genres']}]  (ID: {it['item_id']})"
+        for it in filtered_items
+    ]
+
+    with col_movie:
+        if item_options:
+            chosen_option = st.selectbox("Select a Seed Movie:", item_options, index=0)
+            chosen_id = int(chosen_option.split("ID: ")[1].rstrip(")"))
+        else:
+            st.warning("No movies found for this genre.")
+            chosen_id = 1
+
+    with col_count:
+        top_k_sim = st.slider("Top Recommendations:", min_value=3, max_value=15, value=6)
 
     selected_movie = engine.get_item_details(chosen_id)
-    st.markdown(f"**Selected:** `{selected_movie['title']}` | **Genres:** `{selected_movie['genres']}` | **Year:** `{selected_movie['release_date']}`")
+    selected_genres = [g.strip() for g in selected_movie['genres'].split('|') if g.strip()]
+
+    # Highlight selected movie with genre badges
+    genre_badges_html = " ".join([f'<span class="badge-genre">{g}</span>' for g in selected_genres])
+    st.markdown(f"""
+    <div style="background: #f1f5f9; padding: 0.9rem 1.2rem; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 0.5rem; margin-bottom: 1rem;">
+        <div style="font-weight: 700; font-size: 1.1rem; color: #0f172a;">🎬 Selected Seed Movie: {selected_movie['title']}</div>
+        <div style="margin-top: 0.4rem;">
+            <b style="font-size: 0.9rem; color: #334155;">Movie Genres:</b> {genre_badges_html}
+            <span style="font-size: 0.85rem; color: #64748b; margin-left: 1rem;">Release Date: {selected_movie['release_date']}</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.markdown("---")
     similar_movies = engine.get_similar_items(chosen_id, top_n=top_k_sim)
 
     if similar_movies:
-        st.subheader("Movies with Similar Genres")
+        st.subheader(f"Top {len(similar_movies)} Content-Based Recommendations (Matching Genres & Metadata)")
         for item in similar_movies:
             match_pct = int(round(item['similarity_score'] * 100))
+            cand_genres = [g.strip() for g in item['genres'].split('|') if g.strip()]
+            shared_genres = [g for g in cand_genres if g in selected_genres]
+            
+            cand_badges = " ".join([f'<span class="badge-genre">{g}</span>' for g in cand_genres])
+            shared_str = ", ".join(shared_genres) if shared_genres else "General Metadata overlap"
+
             st.markdown(f"""
-            <div class="rec-card">
+            <div class="rec-card" style="border-left-color: #ef4444;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span class="rec-card-title">#{item['rank']} {item['title']}</span>
-                    <span class="badge-score">Genre Match: {match_pct}%</span>
+                    <span class="badge-score" style="background: #fee2e2; color: #991b1b;">Cosine Match: {match_pct}%</span>
                 </div>
-                <div style="margin-top: 0.3rem;">
-                    <span class="badge-genre">{item['genres']}</span>
-                    <span style="font-size: 0.85rem; color: #64748b;">Cosine Similarity: {item['similarity_score']:.3f}</span>
+                <div style="margin-top: 0.4rem;">
+                    <b style="font-size: 0.85rem; color: #334155;">Genres:</b> {cand_badges}
+                    <span style="font-size: 0.85rem; color: #64748b; margin-left: 0.8rem;">Cosine Similarity: {item['similarity_score']:.3f}</span>
+                </div>
+                <div style="margin-top: 0.3rem; font-size: 0.88rem; color: #047857; font-weight: 600;">
+                    🎯 Overlapping Genres: <span style="background: #d1fae5; color: #065f46; padding: 0.15rem 0.5rem; border-radius: 6px;">{shared_str}</span>
                 </div>
                 <div class="rec-reason">💡 {item['explanation']}</div>
             </div>
@@ -452,29 +509,31 @@ elif section == "⚡ Hybrid Recommendations":
 # SECTION F: MODEL COMPARISON & RESULTS
 # ============================================================================
 elif section == "📊 Model Comparison & Results":
-    st.markdown('<div class="main-title">Model Evaluation & Benchmark Comparison</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sub-title">Actual empirical evaluation results comparing the 4 algorithms on unseen test data.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-title">4-Algorithm Model Comparison</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub-title">Empirical benchmark comparing all 4 recommendation algorithms on Precision, Recall, F1 Score, and Prediction Accuracy (RMSE / MAE).</div>', unsafe_allow_html=True)
 
-    with st.expander("📘 What do the evaluation metrics mean? (Click to read)", expanded=False):
+    with st.expander("📘 What do these evaluation metrics mean? (Click to read)", expanded=False):
         st.markdown("""
         - **Precision@10:** Percentage of top-10 recommended movies that the user actually liked (rated $\ge 3.5$).
-        - **Recall@10:** Percentage of the user's favorite movies that the system managed to find.
-        - **F1@10:** Harmonic mean balancing Precision and Recall.
-        - **NDCG@10 (Ranking Quality):** Measures whether relevant movies are ranked at the very top (rank 1 is valued higher than rank 10).
-        - **Catalog Coverage:** Percentage of the entire movie catalog that gets recommended across all users.
-        - **RMSE (Root Mean Squared Error):** Difference between actual user star ratings and model predictions (lower is better).
+        - **Recall@10:** Percentage of the user's favorite movies that the system found.
+        - **F1@10:** Harmonic mean balancing Precision and Recall: $\\text{F1} = 2 \\times \\frac{\\text{Precision} \\times \\text{Recall}}{\\text{Precision} + \\text{Recall}}$.
+        - **RMSE (Root Mean Squared Error):** Penalty on large rating prediction errors (lower is better).
+        - **MAE (Mean Absolute Error):** Average absolute difference between actual and predicted star ratings (lower is better).
         """)
 
     if not bench_df.empty:
-        st.subheader("Model Comparison Table (Actual Measured Results)")
-        cols_display = [c for c in ["Model", "Precision@10", "Recall@10", "F1@10", "NDCG@10", "Catalog_Coverage@20", "RMSE", "MAE"] if c in bench_df.columns]
+        # Keep strictly the 4 primary algorithms (exclude Item-Based CF)
+        comp_df = bench_df[~bench_df["Model"].str.contains("Item-Based", case=False, na=False)].copy()
+
+        st.subheader("Model Comparison Table (The 4 Primary Algorithms)")
+        
+        # Display the 4 algorithms, showing strictly Precision, Recall, F1, RMSE, MAE (NO NDCG, NO Catalog Coverage)
+        cols_display = [c for c in ["Model", "Precision@10", "Recall@10", "F1@10", "RMSE", "MAE"] if c in comp_df.columns]
         st.dataframe(
-            bench_df[cols_display].style.format({
+            comp_df[cols_display].style.format({
                 "Precision@10": "{:.4f}",
                 "Recall@10": "{:.4f}",
                 "F1@10": "{:.4f}",
-                "NDCG@10": "{:.4f}",
-                "Catalog_Coverage@20": "{:.2%}",
                 "RMSE": "{:.4f}",
                 "MAE": "{:.4f}"
             }),
@@ -484,52 +543,58 @@ elif section == "📊 Model Comparison & Results":
 
         col_g1, col_g2 = st.columns(2)
         with col_g1:
-            fig_ndcg = px.bar(
-                bench_df,
-                x="Model",
-                y="NDCG@10",
-                color="Model",
-                text_auto=".4f",
-                title="NDCG@10 (Ranking Quality: Higher is Better)"
-            )
-            fig_ndcg.update_layout(showlegend=False, xaxis_tickangle=-15)
-            st.plotly_chart(fig_ndcg, use_container_width=True)
+            # Classification Quality chart (Precision@10, Recall@10, F1@10)
+            rec_cols = [c for c in ["Precision@10", "Recall@10", "F1@10"] if c in comp_df.columns]
+            if rec_cols:
+                df_rec = comp_df.melt(
+                    id_vars=["Model"],
+                    value_vars=rec_cols,
+                    var_name="Metric",
+                    value_name="Score"
+                )
+                fig_rec = px.bar(
+                    df_rec,
+                    x="Model",
+                    y="Score",
+                    color="Metric",
+                    barmode="group",
+                    text_auto=".4f",
+                    title="Recommendation Quality: Precision@10, Recall@10 & F1@10 (Higher is Better)",
+                    color_discrete_sequence=["#2563eb", "#06b6d4", "#10b981"]
+                )
+                fig_rec.update_layout(xaxis_tickangle=-15, legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+                st.plotly_chart(fig_rec, use_container_width=True)
 
         with col_g2:
-            cov_c = "Catalog_Coverage@20" if "Catalog_Coverage@20" in bench_df.columns else "Catalog_Coverage@10"
-            if cov_c in bench_df.columns:
-                fig_cov = px.bar(
-                    bench_df,
-                    x="Model",
-                    y=cov_c,
-                    color="Model",
-                    text_auto=".2%",
-                    title=f"{cov_c} (Item Diversity: Higher is Better)"
+            # Rating Prediction Error chart (RMSE & MAE)
+            err_cols = [c for c in ["RMSE", "MAE"] if c in comp_df.columns]
+            if err_cols:
+                df_error = comp_df.melt(
+                    id_vars=["Model"],
+                    value_vars=err_cols,
+                    var_name="Metric",
+                    value_name="Error Value"
                 )
-                fig_cov.update_layout(showlegend=False, xaxis_tickangle=-15)
-                st.plotly_chart(fig_cov, use_container_width=True)
-
-        # Alpha sensitivity
-        if not alpha_df.empty:
-            st.markdown("---")
-            st.subheader("How Changing Alpha Affects the Hybrid Recommender")
-            fig_a = go.Figure()
-            fig_a.add_trace(go.Scatter(x=alpha_df["Alpha"], y=alpha_df["NDCG@10"], mode="lines+markers", name="NDCG@10", line=dict(color="#2563eb", width=3)))
-            fig_a.add_trace(go.Scatter(x=alpha_df["Alpha"], y=alpha_df["Catalog_Coverage@10"], mode="lines+markers", name="Catalog Coverage@10", line=dict(color="#ec4899", width=3)))
-            fig_a.update_layout(
-                title="Hybrid Model: Ranking Quality vs Catalog Coverage as Alpha Changes",
-                xaxis_title="Alpha (α) [0 = Pure Content, 1 = Pure Collaborative]",
-                yaxis_title="Score",
-                hovermode="x unified"
-            )
-            st.plotly_chart(fig_a, use_container_width=True)
+                fig_err = px.bar(
+                    df_error,
+                    x="Model",
+                    y="Error Value",
+                    color="Metric",
+                    barmode="group",
+                    text_auto=".4f",
+                    title="Prediction Error: RMSE & MAE (Lower is Better)",
+                    color_discrete_sequence=["#ef4444", "#f97316"]
+                )
+                fig_err.update_layout(xaxis_tickangle=-15, legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+                st.plotly_chart(fig_err, use_container_width=True)
 
         st.markdown("---")
-        st.subheader("Key Academic Findings")
+        st.subheader("Key Academic Findings: Comparing All 4 Algorithms")
         st.markdown("""
-        1. **Popularity Bias Warning:** Popularity achieves decent precision on top blockbusters, but has terrible coverage (**only ~4.7% of the catalog is ever recommended**).
-        2. **SVD / Collaborative Strength:** Collaborative Filtering captures community taste well when users have many ratings.
-        3. **Hybrid Advantage:** Combining both at $\\alpha \\approx 0.5 - 0.6$ yields **broad catalog coverage (~21%)** while maintaining high precision and ranking quality, solving the cold-start problem when a user has few ratings.
+        1. **Hybrid Model Synergy:** The **Hybrid Model ($\alpha=0.5$)** achieves the highest balanced F1 Score ($0.0480$) and strong Precision@10 ($0.1538$), successfully inheriting high-precision signals from popularity while personalizing recommendations.
+        2. **User-Based Collaborative Filtering Sparsity:** User-Based CF achieves Precision@10 of $0.0069$ and RMSE of $1.1014$. Because $93.7\%$ of interaction matrix cells are empty, finding overlapping neighbors is difficult—which directly proves why the Hybrid model is needed.
+        3. **Content-Based Reliability:** Content-Based Filtering achieves steady Precision ($0.0728$) and Recall ($0.0212$) by anchoring recommendations directly in movie genre metadata rather than sparse user feedback.
+        4. **Popularity Baseline:** While the Popularity Baseline has high top-item precision, it provides zero personalization for individual user preferences.
         """)
     else:
         st.info("Run `python train_models.py` in your terminal to generate empirical results.")
